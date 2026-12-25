@@ -1,4 +1,3 @@
-
 --========================================
 --          SHADOW HUB v4.0
 --          KIRILL SCRIPTS
@@ -280,17 +279,6 @@ ESPButton = Button(Main,"RED ESP: OFF",255,function()
     UpdateESP()
 end)
 
-Players.PlayerAdded:Connect(function(p)
-    p.CharacterAdded:Connect(function()
-        task.wait(1)
-        if ESPEnabled then
-            AddESP(p)
-        end
-    end)
-end)
-
-Players.PlayerRemoving:Connect(RemoveESP)
-
 -- KEY CHECK
 
 Button(KeyFrame,"UNLOCK HUB",130,function()
@@ -298,6 +286,7 @@ Button(KeyFrame,"UNLOCK HUB",130,function()
         Unlocked = true
         KeyFrame.Visible = false
         Main.Visible = true
+        ESPButton.Visible = true
         UpdateESP()
     else
         Status.Text = "INCORRECT KEY!"

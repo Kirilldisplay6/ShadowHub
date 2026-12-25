@@ -1,6 +1,8 @@
 
--- SHADOW HUB v3.0
--- KIRILL SCRIPTS
+--========================================
+--          SHADOW HUB v4.0
+--          KIRILL SCRIPTS
+--========================================
 
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
@@ -12,30 +14,46 @@ local KEY = "joinggkirillscripts"
 local Purple = Color3.fromRGB(160, 90, 255)
 local Dark = Color3.fromRGB(15, 11, 25)
 local Panel = Color3.fromRGB(30, 22, 45)
+local Red = Color3.fromRGB(255, 0, 0)
 
-local unlocked = false
-local noclip = false
-local speed = 16
+local Unlocked = false
+local ESPEnabled = false
+local Noclip = false
+local Names = false
+local Speed = 16
 
 local Gui = Instance.new("ScreenGui")
 Gui.Name = "ShadowHub"
 Gui.ResetOnSpawn = false
 Gui.Parent = Player:WaitForChild("PlayerGui")
 
-local function corner(obj)
+local function Corner(obj)
     local c = Instance.new("UICorner")
-    c.CornerRadius = UDim.new(0, 12)
+    c.CornerRadius = UDim.new(0, 10)
     c.Parent = obj
 end
 
-local function stroke(obj)
+local function Stroke(obj, color)
     local s = Instance.new("UIStroke")
-    s.Color = Purple
+    s.Color = color or Purple
     s.Thickness = 1.5
     s.Parent = obj
 end
 
-local function label(parent, text, y, height)
+local function MakeFrame(name, size, pos)
+    local f = Instance.new("Frame")
+    f.Name = name
+    f.Size = size
+    f.Position = pos
+    f.BackgroundColor3 = Dark
+    f.BorderSizePixel = 0
+    f.Parent = Gui
+    Corner(f)
+    Stroke(f)
+    return f
+end
+
+local function Label(parent, text, y, height)
     local l = Instance.new("TextLabel")
     l.Size = UDim2.new(1, -20, 0, height or 30)
     l.Position = UDim2.fromOffset(10, y)
@@ -48,20 +66,7 @@ local function label(parent, text, y, height)
     return l
 end
 
-local function window(name, height)
-    local f = Instance.new("Frame")
-    f.Name = name
-    f.Size = UDim2.fromOffset(310, height)
-    f.Position = UDim2.new(0.5,-155,0.5,-height/2)
-    f.BackgroundColor3 = Dark
-    f.BorderSizePixel = 0
-    f.Parent = Gui
-    corner(f)
-    stroke(f)
-    return f
-end
-
-local function button(parent, text, y, callback)
+local function Button(parent, text, y, callback)
     local b = Instance.new("TextButton")
     b.Size = UDim2.new(0.88,0,0,38)
     b.Position = UDim2.new(0.06,0,0,y)
@@ -71,17 +76,22 @@ local function button(parent, text, y, callback)
     b.Font = Enum.Font.GothamBold
     b.TextSize = 13
     b.Parent = parent
-    corner(b)
-    stroke(b)
+    Corner(b)
+    Stroke(b)
     b.MouseButton1Click:Connect(callback)
     return b
 end
 
--- KEY WINDOW
-local KeyFrame = window("KeySystem",220)
+-- KEY SYSTEM
 
-label(KeyFrame,"✦ SHADOW HUB ✦",12,35)
-label(KeyFrame,"KIRILL SCRIPTS • KEY SYSTEM",48,25)
+local KeyFrame = MakeFrame(
+    "KeySystem",
+    UDim2.fromOffset(310,220),
+    UDim2.new(0.5,-155,0.5,-110)
+)
+
+Label(KeyFrame,"✦ SHADOW HUB ✦",12,35)
+Label(KeyFrame,"KIRILL SCRIPTS • KEY SYSTEM",48,25)
 
 local KeyBox = Instance.new("TextBox")
 KeyBox.Size = UDim2.new(0.84,0,0,38)
@@ -91,99 +101,123 @@ KeyBox.Text = ""
 KeyBox.BackgroundColor3 = Panel
 KeyBox.TextColor3 = Color3.new(1,1,1)
 KeyBox.Parent = KeyFrame
-corner(KeyBox)
+Corner(KeyBox)
 
-local Status = label(KeyFrame,"WAITING FOR KEY...",170,25)
+local Status = Label(KeyFrame,"WAITING FOR KEY...",170,25)
 
--- MAIN WINDOW
-local Main = window("MainHub",390)
+-- MAIN HUB
+
+local Main = MakeFrame(
+    "MainHub",
+    UDim2.fromOffset(310,470),
+    UDim2.new(0.5,-155,0.5,-235)
+)
+
 Main.Visible = false
 
-label(Main,"✦ SHADOW HUB ✦",10,35)
-label(Main,"KIRILL SCRIPTS • V3.0",42,25)
-
-local SpeedLabel = label(Main,"WALKSPEED: 16",82,30)
+Label(Main,"✦ SHADOW HUB ✦",10,35)
+Label(Main,"KIRILL SCRIPTS • V4.0",42,25)
 
 -- SPEED SLIDER
+
+local SpeedLabel = Label(Main,"WALKSPEED: 16",80,30)
+
 local Bar = Instance.new("Frame")
 Bar.Size = UDim2.new(0.84,0,0,10)
-Bar.Position = UDim2.new(0.08,0,0,125)
+Bar.Position = UDim2.new(0.08,0,0,120)
 Bar.BackgroundColor3 = Panel
 Bar.Parent = Main
-corner(Bar)
+Corner(Bar)
 
 local Fill = Instance.new("Frame")
 Fill.Size = UDim2.new(16/200,0,1,0)
 Fill.BackgroundColor3 = Purple
 Fill.Parent = Bar
-corner(Fill)
+Corner(Fill)
 
 local Knob = Instance.new("Frame")
 Knob.Size = UDim2.fromOffset(18,18)
 Knob.Position = UDim2.new(16/200,-9,0.5,-9)
 Knob.BackgroundColor3 = Color3.new(1,1,1)
 Knob.Parent = Bar
-corner(Knob)
+Corner(Knob)
 
-local dragging = false
+local Dragging = false
 
-local function setSpeed(x)
+local function SetSpeed(x)
     local percent = math.clamp(
         (x-Bar.AbsolutePosition.X)/Bar.AbsoluteSize.X,
         0,1
     )
 
-    speed = math.clamp(math.floor(percent*200+0.5),1,200)
+    Speed = math.clamp(
+        math.floor(percent*200+0.5),1,200
+    )
 
     Fill.Size = UDim2.new(percent,0,1,0)
     Knob.Position = UDim2.new(percent,-9,0.5,-9)
-    SpeedLabel.Text = "WALKSPEED: "..speed
+
+    SpeedLabel.Text = "WALKSPEED: "..Speed
 
     local char = Player.Character
     local hum = char and char:FindFirstChildOfClass("Humanoid")
-    if hum then hum.WalkSpeed = speed end
+
+    if hum then
+        hum.WalkSpeed = Speed
+    end
 end
 
 Bar.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1
     or input.UserInputType == Enum.UserInputType.Touch then
-        dragging = true
-        setSpeed(input.Position.X)
+        Dragging = true
+        SetSpeed(input.Position.X)
     end
 end)
 
 UIS.InputChanged:Connect(function(input)
-    if dragging and (
+    if Dragging and (
         input.UserInputType == Enum.UserInputType.MouseMovement
         or input.UserInputType == Enum.UserInputType.Touch
     ) then
-        setSpeed(input.Position.X)
+        SetSpeed(input.Position.X)
     end
 end)
 
 UIS.InputEnded:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1
     or input.UserInputType == Enum.UserInputType.Touch then
-        dragging = false
+        Dragging = false
     end
 end)
 
-local NoclipButton
-local Names = false
+-- NOCLIP
 
-NoclipButton = button(Main,"NOCLIP: OFF",165,function()
-    noclip = not noclip
-    NoclipButton.Text = noclip and "NOCLIP: ON" or "NOCLIP: OFF"
+local NoclipButton
+
+NoclipButton = Button(Main,"NOCLIP: OFF",155,function()
+    Noclip = not Noclip
+
+    NoclipButton.Text = Noclip
+        and "NOCLIP: ON"
+        or "NOCLIP: OFF"
 end)
 
+-- NICKNAMES
+
 local NameButton
-NameButton = button(Main,"SHOW NICKNAMES: OFF",215,function()
+
+NameButton = Button(Main,"SHOW NICKNAMES: OFF",205,function()
     Names = not Names
-    NameButton.Text = Names and "SHOW NICKNAMES: ON" or "SHOW NICKNAMES: OFF"
+
+    NameButton.Text = Names
+        and "SHOW NICKNAMES: ON"
+        or "SHOW NICKNAMES: OFF"
 
     for _,p in ipairs(Players:GetPlayers()) do
         local char = p.Character
         local hum = char and char:FindFirstChildOfClass("Humanoid")
+
         if hum then
             hum.DisplayDistanceType = Names
                 and Enum.HumanoidDisplayDistanceType.Viewer
@@ -192,12 +226,79 @@ NameButton = button(Main,"SHOW NICKNAMES: OFF",215,function()
     end
 end)
 
+-- RED ESP
+
+local ESPObjects = {}
+
+local function RemoveESP(p)
+    if ESPObjects[p] then
+        ESPObjects[p]:Destroy()
+        ESPObjects[p] = nil
+    end
+end
+
+local function AddESP(p)
+    if p == Player then return end
+
+    local char = p.Character
+    if not char then return end
+
+    RemoveESP(p)
+
+    local highlight = Instance.new("Highlight")
+    highlight.Name = "ShadowRedESP"
+    highlight.Adornee = char
+    highlight.FillColor = Red
+    highlight.FillTransparency = 0.65
+    highlight.OutlineColor = Red
+    highlight.OutlineTransparency = 0
+    highlight.DepthMode = Enum.HighlightDepthMode.Occluded
+    highlight.Parent = char
+
+    ESPObjects[p] = highlight
+end
+
+local function UpdateESP()
+    for _,p in ipairs(Players:GetPlayers()) do
+        if ESPEnabled then
+            AddESP(p)
+        else
+            RemoveESP(p)
+        end
+    end
+end
+
+local ESPButton
+
+ESPButton = Button(Main,"RED ESP: OFF",255,function()
+    ESPEnabled = not ESPEnabled
+
+    ESPButton.Text = ESPEnabled
+        and "RED ESP: ON"
+        or "RED ESP: OFF"
+
+    UpdateESP()
+end)
+
+Players.PlayerAdded:Connect(function(p)
+    p.CharacterAdded:Connect(function()
+        task.wait(1)
+        if ESPEnabled then
+            AddESP(p)
+        end
+    end)
+end)
+
+Players.PlayerRemoving:Connect(RemoveESP)
+
 -- KEY CHECK
-button(KeyFrame,"UNLOCK HUB",130,function()
+
+Button(KeyFrame,"UNLOCK HUB",130,function()
     if KeyBox.Text == KEY then
-        unlocked = true
+        Unlocked = true
         KeyFrame.Visible = false
         Main.Visible = true
+        UpdateESP()
     else
         Status.Text = "INCORRECT KEY!"
         Status.TextColor3 = Color3.fromRGB(255,70,90)
@@ -205,10 +306,12 @@ button(KeyFrame,"UNLOCK HUB",130,function()
 end)
 
 -- NOCLIP FOR OWN GAME
+
 RunService.Stepped:Connect(function()
-    if not unlocked or not noclip then return end
+    if not Unlocked or not Noclip then return end
 
     local char = Player.Character
+
     if char then
         for _,part in ipairs(char:GetDescendants()) do
             if part:IsA("BasePart") then
@@ -218,4 +321,6 @@ RunService.Stepped:Connect(function()
     end
 end)
 
-label(Main,"SHADOW HUB • KIRILL SCRIPTS",345,25)
+Label(Main,"SHADOW HUB • KIRILL SCRIPTS",425,25)
+
+print("SHADOW HUB V4.0 LOADED")

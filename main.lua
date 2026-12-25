@@ -1,5 +1,6 @@
+
 --========================================
---          SHADOW HUB v4.0
+--          KIRILL HUB V4.1
 --          KIRILL SCRIPTS
 --========================================
 
@@ -22,7 +23,7 @@ local Names = false
 local Speed = 16
 
 local Gui = Instance.new("ScreenGui")
-Gui.Name = "ShadowHub"
+Gui.Name = "KirillHub"
 Gui.ResetOnSpawn = false
 Gui.Parent = Player:WaitForChild("PlayerGui")
 
@@ -89,8 +90,8 @@ local KeyFrame = MakeFrame(
     UDim2.new(0.5,-155,0.5,-110)
 )
 
-Label(KeyFrame,"✦ SHADOW HUB ✦",12,35)
-Label(KeyFrame,"KIRILL SCRIPTS • KEY SYSTEM",48,25)
+Label(KeyFrame,"✦ KIRILL HUB ✦",12,35)
+Label(KeyFrame,"KIRILL SCRIPTS • V4.1",48,25)
 
 local KeyBox = Instance.new("TextBox")
 KeyBox.Size = UDim2.new(0.84,0,0,38)
@@ -114,8 +115,8 @@ local Main = MakeFrame(
 
 Main.Visible = false
 
-Label(Main,"✦ SHADOW HUB ✦",10,35)
-Label(Main,"KIRILL SCRIPTS • V4.0",42,25)
+Label(Main,"✦ KIRILL HUB ✦",10,35)
+Label(Main,"KIRILL SCRIPTS • V4.1",42,25)
 
 -- SPEED SLIDER
 
@@ -196,13 +197,60 @@ local NoclipButton
 
 NoclipButton = Button(Main,"NOCLIP: OFF",155,function()
     Noclip = not Noclip
-
-    NoclipButton.Text = Noclip
-        and "NOCLIP: ON"
-        or "NOCLIP: OFF"
+    NoclipButton.Text = Noclip and "NOCLIP: ON" or "NOCLIP: OFF"
 end)
 
--- NICKNAMES
+-- SHOW NICKNAMES
+
+local NameObjects = {}
+
+local function RemoveName(p)
+    if NameObjects[p] then
+        NameObjects[p]:Destroy()
+        NameObjects[p] = nil
+    end
+end
+
+local function AddName(p)
+    if p == Player then return end
+
+    local char = p.Character
+    local head = char and char:FindFirstChild("Head")
+
+    if not head then return end
+
+    RemoveName(p)
+
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "KirillNickname"
+    billboard.Adornee = head
+    billboard.Size = UDim2.fromOffset(180,35)
+    billboard.StudsOffset = Vector3.new(0,2.5,0)
+    billboard.AlwaysOnTop = true
+
+    local text = Instance.new("TextLabel")
+    text.Size = UDim2.fromScale(1,1)
+    text.BackgroundTransparency = 1
+    text.Text = p.DisplayName .. " (@" .. p.Name .. ")"
+    text.TextColor3 = Color3.new(1,1,1)
+    text.TextStrokeTransparency = 0
+    text.Font = Enum.Font.GothamBold
+    text.TextSize = 14
+    text.Parent = billboard
+
+    billboard.Parent = Gui
+    NameObjects[p] = billboard
+end
+
+local function UpdateNames()
+    for _,p in ipairs(Players:GetPlayers()) do
+        if Names then
+            AddName(p)
+        else
+            RemoveName(p)
+        end
+    end
+end
 
 local NameButton
 
@@ -213,16 +261,7 @@ NameButton = Button(Main,"SHOW NICKNAMES: OFF",205,function()
         and "SHOW NICKNAMES: ON"
         or "SHOW NICKNAMES: OFF"
 
-    for _,p in ipairs(Players:GetPlayers()) do
-        local char = p.Character
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-
-        if hum then
-            hum.DisplayDistanceType = Names
-                and Enum.HumanoidDisplayDistanceType.Viewer
-                or Enum.HumanoidDisplayDistanceType.None
-        end
-    end
+    UpdateNames()
 end)
 
 -- RED ESP
@@ -245,7 +284,7 @@ local function AddESP(p)
     RemoveESP(p)
 
     local highlight = Instance.new("Highlight")
-    highlight.Name = "ShadowRedESP"
+    highlight.Name = "KirillRedESP"
     highlight.Adornee = char
     highlight.FillColor = Red
     highlight.FillTransparency = 0.65
@@ -279,6 +318,35 @@ ESPButton = Button(Main,"RED ESP: OFF",255,function()
     UpdateESP()
 end)
 
+-- PLAYER UPDATES
+
+local function SetupPlayer(p)
+    p.CharacterAdded:Connect(function()
+        task.wait(1)
+
+        if ESPEnabled then
+            AddESP(p)
+        end
+
+        if Names then
+            AddName(p)
+        end
+    end)
+end
+
+for _,p in ipairs(Players:GetPlayers()) do
+    if p ~= Player then
+        SetupPlayer(p)
+    end
+end
+
+Players.PlayerAdded:Connect(SetupPlayer)
+
+Players.PlayerRemoving:Connect(function(p)
+    RemoveESP(p)
+    RemoveName(p)
+end)
+
 -- KEY CHECK
 
 Button(KeyFrame,"UNLOCK HUB",130,function()
@@ -286,8 +354,8 @@ Button(KeyFrame,"UNLOCK HUB",130,function()
         Unlocked = true
         KeyFrame.Visible = false
         Main.Visible = true
-        ESPButton.Visible = true
         UpdateESP()
+        UpdateNames()
     else
         Status.Text = "INCORRECT KEY!"
         Status.TextColor3 = Color3.fromRGB(255,70,90)
@@ -310,6 +378,6 @@ RunService.Stepped:Connect(function()
     end
 end)
 
-Label(Main,"SHADOW HUB • KIRILL SCRIPTS",425,25)
+Label(Main,"KIRILL HUB • KIRILL SCRIPTS",425,25)
 
-print("SHADOW HUB V4.0 LOADED")
+print("KIRILL HUB V4.1 LOADED")

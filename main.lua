@@ -1,127 +1,172 @@
 
--- SHADOW HUB
--- Roblox Studio / LocalScript
+--==================================
+--       SHADOW HUB v2.0
+--       KIRILL SCRIPTS
+--==================================
 
 local Players = game:GetService("Players")
-local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 
-local player = Players.LocalPlayer
+local Player = Players.LocalPlayer
+local KEY = "joinggkirillscripts"
 
-local KEY = "SHADOW-2026"
-local unlocked = false
+local Unlocked = false
+local Noclip = false
+local ESP = false
+local Speed = 16
 
-local gui = Instance.new("ScreenGui")
-gui.Name = "ShadowHub"
-gui.ResetOnSpawn = false
-gui.Parent = player:WaitForChild("PlayerGui")
+local Purple = Color3.fromRGB(155, 80, 255)
+local Dark = Color3.fromRGB(13, 10, 22)
+local Panel = Color3.fromRGB(26, 19, 40)
 
-local frame = Instance.new("Frame")
-frame.Size = UDim2.fromOffset(280, 340)
-frame.Position = UDim2.new(0.5, -140, 0.5, -170)
-frame.BackgroundColor3 = Color3.fromRGB(22, 18, 35)
-frame.Parent = gui
+local Gui = Instance.new("ScreenGui")
+Gui.Name = "ShadowHub"
+Gui.ResetOnSpawn = false
+Gui.Parent = Player:WaitForChild("PlayerGui")
 
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 12)
-corner.Parent = frame
+local Main = Instance.new("Frame")
+Main.Size = UDim2.fromOffset(310, 440)
+Main.Position = UDim2.new(0.5, -155, 0.5, -220)
+Main.BackgroundColor3 = Dark
+Main.BorderSizePixel = 0
+Main.Parent = Gui
 
-local function label(text, y)
-    local l = Instance.new("TextLabel")
-    l.Size = UDim2.new(1, 0, 0, 40)
-    l.Position = UDim2.fromOffset(0, y)
-    l.BackgroundTransparency = 1
-    l.Text = text
-    l.TextColor3 = Color3.new(1,1,1)
-    l.TextSize = 20
-    l.Font = Enum.Font.GothamBold
-    l.Parent = frame
-    return l
+local Corner = Instance.new("UICorner")
+Corner.CornerRadius = UDim.new(0, 15)
+Corner.Parent = Main
+
+local Stroke = Instance.new("UIStroke")
+Stroke.Color = Purple
+Stroke.Thickness = 2
+Stroke.Parent = Main
+
+local function CreateLabel(text, y, size)
+    local L = Instance.new("TextLabel")
+    L.Size = UDim2.new(1, -20, 0, 35)
+    L.Position = UDim2.fromOffset(10, y)
+    L.BackgroundTransparency = 1
+    L.Text = text
+    L.TextColor3 = Color3.new(1, 1, 1)
+    L.Font = Enum.Font.GothamBold
+    L.TextSize = size or 17
+    L.Parent = Main
+    return L
 end
 
-label("SHADOW HUB", 5)
+CreateLabel("✦ SHADOW HUB ✦", 8, 23)
+CreateLabel("KIRILL SCRIPTS • PREMIUM", 42, 11)
 
-local keyBox = Instance.new("TextBox")
-keyBox.Size = UDim2.new(0.8, 0, 0, 35)
-keyBox.Position = UDim2.new(0.1, 0, 0, 55)
-keyBox.PlaceholderText = "Enter key..."
-keyBox.Text = ""
-keyBox.Parent = frame
+local function CreateButton(text, y, callback)
+    local B = Instance.new("TextButton")
+    B.Size = UDim2.new(0.88, 0, 0, 36)
+    B.Position = UDim2.new(0.06, 0, 0, y)
+    B.BackgroundColor3 = Panel
+    B.TextColor3 = Color3.new(1, 1, 1)
+    B.Text = text
+    B.Font = Enum.Font.GothamBold
+    B.TextSize = 13
+    B.Parent = Main
 
-local keyButton = Instance.new("TextButton")
-keyButton.Size = UDim2.new(0.8, 0, 0, 35)
-keyButton.Position = UDim2.new(0.1, 0, 0, 95)
-keyButton.Text = "UNLOCK"
-keyButton.Parent = frame
+    local C = Instance.new("UICorner")
+    C.CornerRadius = UDim.new(0, 8)
+    C.Parent = B
 
-local status = label("LOCKED", 130)
+    local S = Instance.new("UIStroke")
+    S.Color = Purple
+    S.Thickness = 1
+    S.Parent = B
 
-local function button(text, y, callback)
-    local b = Instance.new("TextButton")
-    b.Size = UDim2.new(0.8, 0, 0, 32)
-    b.Position = UDim2.new(0.1, 0, 0, y)
-    b.Text = text
-    b.Parent = frame
-    b.MouseButton1Click:Connect(callback)
-    return b
+    B.MouseButton1Click:Connect(callback)
+    return B
 end
 
-local speed = 16
-local noclip = false
-local showNames = false
+local KeyBox = Instance.new("TextBox")
+KeyBox.Size = UDim2.new(0.88, 0, 0, 35)
+KeyBox.Position = UDim2.new(0.06, 0, 0, 88)
+KeyBox.PlaceholderText = "Enter key..."
+KeyBox.Text = ""
+KeyBox.BackgroundColor3 = Panel
+KeyBox.TextColor3 = Color3.new(1, 1, 1)
+KeyBox.Parent = Main
 
-keyButton.MouseButton1Click:Connect(function()
-    if keyBox.Text == KEY then
-        unlocked = true
-        status.Text = "UNLOCKED"
+local KeyButton = CreateButton("UNLOCK HUB", 130, function()
+    if KeyBox.Text == KEY then
+        Unlocked = true
+        KeyButton.Text = "UNLOCKED ✓"
     else
-        status.Text = "WRONG KEY"
+        KeyButton.Text = "WRONG KEY"
     end
 end)
 
-button("Speed +10", 180, function()
-    if not unlocked then return end
-    speed = math.clamp(speed + 10, 1, 200)
-    local char = player.Character
-    local hum = char and char:FindFirstChildOfClass("Humanoid")
-    if hum then hum.WalkSpeed = speed end
+local Status = CreateLabel("STATUS: LOCKED", 169, 13)
+
+local SpeedLabel = CreateLabel("WALKSPEED: 16", 205, 14)
+
+CreateButton("SPEED +10", 242, function()
+    if not Unlocked then return end
+    Speed = math.clamp(Speed + 10, 1, 200)
+
+    local Character = Player.Character
+    local Humanoid = Character and Character:FindFirstChildOfClass("Humanoid")
+
+    if Humanoid then
+        Humanoid.WalkSpeed = Speed
+    end
+
+    SpeedLabel.Text = "WALKSPEED: " .. Speed
 end)
 
-button("Speed -10", 218, function()
-    if not unlocked then return end
-    speed = math.clamp(speed - 10, 1, 200)
-    local char = player.Character
-    local hum = char and char:FindFirstChildOfClass("Humanoid")
-    if hum then hum.WalkSpeed = speed end
+CreateButton("SPEED -10", 284, function()
+    if not Unlocked then return end
+    Speed = math.clamp(Speed - 10, 1, 200)
+
+    local Character = Player.Character
+    local Humanoid = Character and Character:FindFirstChildOfClass("Humanoid")
+
+    if Humanoid then
+        Humanoid.WalkSpeed = Speed
+    end
+
+    SpeedLabel.Text = "WALKSPEED: " .. Speed
 end)
 
-button("Noclip: ON/OFF", 256, function()
-    if not unlocked then return end
-    noclip = not noclip
+local NoclipButton = CreateButton("NOCLIP: OFF", 326, function()
+    if not Unlocked then return end
+    Noclip = not Noclip
+    NoclipButton.Text = Noclip and "NOCLIP: ON" or "NOCLIP: OFF"
 end)
 
 RunService.Stepped:Connect(function()
-    if not unlocked or not noclip then return end
-    local char = player.Character
-    if char then
-        for _, part in ipairs(char:GetDescendants()) do
-            if part:IsA("BasePart") then
-                part.CanCollide = false
+    if not Unlocked or not Noclip then return end
+
+    local Character = Player.Character
+    if Character then
+        for _, Part in ipairs(Character:GetDescendants()) do
+            if Part:IsA("BasePart") then
+                Part.CanCollide = false
             end
         end
     end
 end)
 
-button("Show Nickname: ON/OFF", 294, function()
-    if not unlocked then return end
-    showNames = not showNames
-    for _, p in ipairs(Players:GetPlayers()) do
-        local char = p.Character
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if hum then
-            hum.DisplayDistanceType = showNames
+CreateButton("SHOW NICKNAME: ON/OFF", 368, function()
+    if not Unlocked then return end
+
+    ESP = not ESP
+
+    for _, P in ipairs(Players:GetPlayers()) do
+        local Character = P.Character
+        local Humanoid = Character and Character:FindFirstChildOfClass("Humanoid")
+
+        if Humanoid then
+            Humanoid.DisplayDistanceType = ESP
                 and Enum.HumanoidDisplayDistanceType.Viewer
                 or Enum.HumanoidDisplayDistanceType.None
         end
     end
 end)
+
+CreateLabel("✦ SHADOW HUB v2.0 ✦", 408, 12)
+
+KeyButton.Text = "UNLOCK HUB"
+Status.Text = "STATUS: LOCKED"

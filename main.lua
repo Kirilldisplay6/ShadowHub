@@ -1,6 +1,6 @@
 
 --========================================
---          KIRILL HUB V4.1
+--          KIRILL HUB V4.2
 --          KIRILL SCRIPTS
 --========================================
 
@@ -91,7 +91,7 @@ local KeyFrame = MakeFrame(
 )
 
 Label(KeyFrame,"✦ KIRILL HUB ✦",12,35)
-Label(KeyFrame,"KIRILL SCRIPTS • V4.1",48,25)
+Label(KeyFrame,"KIRILL SCRIPTS • V4.2",48,25)
 
 local KeyBox = Instance.new("TextBox")
 KeyBox.Size = UDim2.new(0.84,0,0,38)
@@ -116,7 +116,7 @@ local Main = MakeFrame(
 Main.Visible = false
 
 Label(Main,"✦ KIRILL HUB ✦",10,35)
-Label(Main,"KIRILL SCRIPTS • V4.1",42,25)
+Label(Main,"KIRILL SCRIPTS • V4.2",42,25)
 
 -- SPEED SLIDER
 
@@ -224,21 +224,23 @@ local function AddName(p)
     local billboard = Instance.new("BillboardGui")
     billboard.Name = "KirillNickname"
     billboard.Adornee = head
-    billboard.Size = UDim2.fromOffset(180,35)
-    billboard.StudsOffset = Vector3.new(0,2.5,0)
+    billboard.Size = UDim2.fromOffset(220,40)
+    billboard.StudsOffset = Vector3.new(0,3,0)
     billboard.AlwaysOnTop = true
+    billboard.MaxDistance = 500
 
     local text = Instance.new("TextLabel")
     text.Size = UDim2.fromScale(1,1)
     text.BackgroundTransparency = 1
     text.Text = p.DisplayName .. " (@" .. p.Name .. ")"
     text.TextColor3 = Color3.new(1,1,1)
+    text.TextStrokeColor3 = Color3.new(0,0,0)
     text.TextStrokeTransparency = 0
     text.Font = Enum.Font.GothamBold
     text.TextSize = 14
     text.Parent = billboard
 
-    billboard.Parent = Gui
+    billboard.Parent = head
     NameObjects[p] = billboard
 end
 
@@ -321,6 +323,8 @@ end)
 -- PLAYER UPDATES
 
 local function SetupPlayer(p)
+    if p == Player then return end
+
     p.CharacterAdded:Connect(function()
         task.wait(1)
 
@@ -332,12 +336,15 @@ local function SetupPlayer(p)
             AddName(p)
         end
     end)
+
+    if p.Character then
+        if ESPEnabled then AddESP(p) end
+        if Names then AddName(p) end
+    end
 end
 
 for _,p in ipairs(Players:GetPlayers()) do
-    if p ~= Player then
-        SetupPlayer(p)
-    end
+    SetupPlayer(p)
 end
 
 Players.PlayerAdded:Connect(SetupPlayer)
@@ -380,4 +387,4 @@ end)
 
 Label(Main,"KIRILL HUB • KIRILL SCRIPTS",425,25)
 
-print("KIRILL HUB V4.1 LOADED")
+print("KIRILL HUB V4.2 LOADED")

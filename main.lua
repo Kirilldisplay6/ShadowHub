@@ -1,7 +1,8 @@
 
 --========================================
---          KIRILL HUB V4.3
---          KIRILL SCRIPTS
+--       KIRILL HUB V4.4
+--       KIRILL SCRIPTS
+--       PLAYER TRACKER
 --========================================
 
 local Players = game:GetService("Players")
@@ -9,56 +10,69 @@ local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 
 local Player = Players.LocalPlayer
-local KEY = "joinggkirillscripts"
+local Camera = workspace.CurrentCamera
 
 local Purple = Color3.fromRGB(160,90,255)
 local Dark = Color3.fromRGB(15,11,25)
 local Panel = Color3.fromRGB(30,22,45)
 local Red = Color3.fromRGB(255,0,0)
 
-local Unlocked = false
+local SelectedPlayer = nil
+local Spectating = false
+local Following = false
 local ESPEnabled = false
-local Names = false
-local Noclip = false
-local Speed = 16
+local NamesEnabled = false
 
 -- GUI
 
 local Gui = Instance.new("ScreenGui")
-Gui.Name = "KirillHub"
+Gui.Name = "KirillHubV44"
 Gui.ResetOnSpawn = false
 Gui.Parent = Player:WaitForChild("PlayerGui")
 
-local function Corner(obj,r)
+local function Corner(obj)
     local c = Instance.new("UICorner")
-    c.CornerRadius = UDim.new(0,r or 10)
+    c.CornerRadius = UDim.new(0,8)
     c.Parent = obj
 end
 
-local function Stroke(obj,color)
-    local s = Instance.new("UIStroke")
-    s.Color = color or Purple
-    s.Thickness = 1.5
-    s.Parent = obj
-end
+local Main = Instance.new("Frame")
+Main.Size = UDim2.fromOffset(330,480)
+Main.Position = UDim2.new(0.5,-165,0.5,-240)
+Main.BackgroundColor3 = Dark
+Main.Parent = Gui
+Corner(Main)
 
-local function Label(parent,text,y,height)
-    local l = Instance.new("TextLabel")
-    l.Size = UDim2.new(1,-20,0,height or 30)
-    l.Position = UDim2.fromOffset(10,y)
-    l.BackgroundTransparency = 1
-    l.Text = text
-    l.TextColor3 = Color3.new(1,1,1)
-    l.Font = Enum.Font.GothamBold
-    l.TextSize = 14
-    l.Parent = parent
-    return l
-end
+local Stroke = Instance.new("UIStroke")
+Stroke.Color = Purple
+Stroke.Thickness = 2
+Stroke.Parent = Main
 
-local function Button(parent,text,y,callback)
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1,0,0,45)
+Title.BackgroundTransparency = 1
+Title.Text = "KIRILL HUB V4.4"
+Title.TextColor3 = Purple
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 20
+Title.Parent = Main
+
+local List = Instance.new("ScrollingFrame")
+List.Size = UDim2.new(1,-20,0,180)
+List.Position = UDim2.fromOffset(10,55)
+List.BackgroundColor3 = Panel
+List.ScrollBarThickness = 4
+List.CanvasSize = UDim2.new(0,0,0,0)
+List.Parent = Main
+Corner(List)
+
+local Layout = Instance.new("UIListLayout")
+Layout.Padding = UDim.new(0,5)
+Layout.Parent = List
+
+local function MakeButton(parent,text,callback)
     local b = Instance.new("TextButton")
-    b.Size = UDim2.new(0.88,0,0,38)
-    b.Position = UDim2.new(0.06,0,0,y)
+    b.Size = UDim2.new(1,-10,0,35)
     b.BackgroundColor3 = Panel
     b.Text = text
     b.TextColor3 = Color3.new(1,1,1)
@@ -66,409 +80,161 @@ local function Button(parent,text,y,callback)
     b.TextSize = 13
     b.Parent = parent
     Corner(b)
-    Stroke(b)
+
+    local s = Instance.new("UIStroke")
+    s.Color = Purple
+    s.Parent = b
+
     b.MouseButton1Click:Connect(callback)
     return b
 end
 
--- KEY WINDOW
+local function GetDistance(p)
+    local a = Player.Character
+    local b = p.Character
 
-local KeyFrame = Instance.new("Frame")
-KeyFrame.Size = UDim2.fromOffset(310,220)
-KeyFrame.Position = UDim2.new(0.5,-155,0.5,-110)
-KeyFrame.BackgroundColor3 = Dark
-KeyFrame.Parent = Gui
-Corner(KeyFrame)
-Stroke(KeyFrame)
+    if not a or not b then return "?" end
 
-Label(KeyFrame,"KIRILL HUB",12,35)
-Label(KeyFrame,"KIRILL SCRIPTS • V4.3",48,25)
+    local rootA = a:FindFirstChild("HumanoidRootPart")
+    local rootB = b:FindFirstChild("HumanoidRootPart")
 
-local KeyBox = Instance.new("TextBox")
-KeyBox.Size = UDim2.new(0.84,0,0,38)
-KeyBox.Position = UDim2.new(0.08,0,0,85)
-KeyBox.PlaceholderText = "Enter access key..."
-KeyBox.Text = ""
-KeyBox.BackgroundColor3 = Panel
-KeyBox.TextColor3 = Color3.new(1,1,1)
-KeyBox.Parent = KeyFrame
-Corner(KeyBox)
+    if not rootA or not rootB then return "?" end
 
-local Status = Label(KeyFrame,"WAITING FOR KEY...",170,25)
-
--- MAIN WINDOW
-
-local Main = Instance.new("Frame")
-Main.Size = UDim2.fromOffset(310,490)
-Main.Position = UDim2.new(0.5,-155,0.5,-245)
-Main.BackgroundColor3 = Dark
-Main.Visible = false
-Main.Parent = Gui
-Corner(Main)
-Stroke(Main)
-
-local MainScale = Instance.new("UIScale")
-MainScale.Scale = 1
-MainScale.Parent = Main
-
-Label(Main,"KIRILL HUB",38,35)
-Label(Main,"KIRILL SCRIPTS • V4.3",68,25)
-
--- TOP THREE DOTS
-
-local Dots = Instance.new("Frame")
-Dots.Size = UDim2.fromOffset(100,28)
-Dots.Position = UDim2.new(1,-108,0,5)
-Dots.BackgroundTransparency = 1
-Dots.Parent = Main
-
-local function MakeDot(color,x)
-    local b = Instance.new("TextButton")
-    b.Size = UDim2.fromOffset(22,22)
-    b.Position = UDim2.fromOffset(x,3)
-    b.BackgroundColor3 = color
-    b.Text = ""
-    b.Parent = Dots
-    Corner(b,50)
-    return b
+    return math.floor(
+        (rootA.Position-rootB.Position).Magnitude
+    )
 end
 
-local GreenDot = MakeDot(Color3.fromRGB(0,220,80),0)
-local YellowDot = MakeDot(Color3.fromRGB(255,210,0),35)
-local RedDot = MakeDot(Color3.fromRGB(255,40,40),70)
+local function RefreshPlayers()
+    for _,v in ipairs(List:GetChildren()) do
+        if v:IsA("TextButton") then
+            v:Destroy()
+        end
+    end
 
--- FLOATING BUTTON
+    for _,p in ipairs(Players:GetPlayers()) do
+        if p ~= Player then
+            local button = MakeButton(
+                List,
+                p.DisplayName.."  ["..GetDistance(p).." studs]",
+                function()
+                    SelectedPlayer = p
+                    Title.Text = "SELECTED: "..p.Name
+                end
+            )
+        end
+    end
 
-local FloatButton = Instance.new("TextButton")
-FloatButton.Size = UDim2.fromOffset(115,45)
-FloatButton.Position = UDim2.new(0,20,0.5,0)
-FloatButton.BackgroundColor3 = Dark
-FloatButton.Text = "KIRILL HUB"
-FloatButton.TextColor3 = Color3.new(1,1,1)
-FloatButton.Font = Enum.Font.GothamBold
-FloatButton.TextSize = 13
-FloatButton.Visible = false
-FloatButton.Parent = Gui
-Corner(FloatButton)
-Stroke(FloatButton)
-
-FloatButton.MouseButton1Click:Connect(function()
-    Main.Visible = true
-    FloatButton.Visible = false
-end)
-
--- GREEN: MINIMIZE / RESTORE SIZE
-
-local Small = false
-
-GreenDot.MouseButton1Click:Connect(function()
-    Small = not Small
-
-    MainScale.Scale = Small and 0.75 or 1
-
-    GreenDot.BackgroundColor3 = Small
-        and Color3.fromRGB(100,255,130)
-        or Color3.fromRGB(0,220,80)
-end)
-
--- YELLOW: HIDE MENU
-
-YellowDot.MouseButton1Click:Connect(function()
-    Main.Visible = false
-    FloatButton.Visible = true
-end)
-
--- RED: CLOSE CONFIRMATION
-
-local Confirm = Instance.new("Frame")
-Confirm.Size = UDim2.fromOffset(270,150)
-Confirm.Position = UDim2.new(0.5,-135,0.5,-75)
-Confirm.BackgroundColor3 = Dark
-Confirm.Visible = false
-Confirm.Parent = Gui
-Corner(Confirm)
-Stroke(Confirm,Red)
-
-Label(Confirm,"CLOSE KIRILL HUB?",12,30)
-Label(Confirm,"Are you sure you want to close?",45,30)
-
-local Yes = Instance.new("TextButton")
-Yes.Size = UDim2.fromOffset(100,35)
-Yes.Position = UDim2.fromOffset(20,95)
-Yes.BackgroundColor3 = Color3.fromRGB(180,25,35)
-Yes.Text = "YES"
-Yes.TextColor3 = Color3.new(1,1,1)
-Yes.Parent = Confirm
-Corner(Yes)
-
-local No = Instance.new("TextButton")
-No.Size = UDim2.fromOffset(100,35)
-No.Position = UDim2.fromOffset(150,95)
-No.BackgroundColor3 = Panel
-No.Text = "NO"
-No.TextColor3 = Color3.new(1,1,1)
-No.Parent = Confirm
-Corner(No)
-
-RedDot.MouseButton1Click:Connect(function()
-    Confirm.Visible = true
-end)
-
-No.MouseButton1Click:Connect(function()
-    Confirm.Visible = false
-end)
-
-Yes.MouseButton1Click:Connect(function()
-    Gui:Destroy()
-end)
-
--- SPEED SLIDER
-
-local SpeedLabel = Label(Main,"WALKSPEED: 16",110,25)
-
-local Bar = Instance.new("Frame")
-Bar.Size = UDim2.new(0.84,0,0,10)
-Bar.Position = UDim2.new(0.08,0,0,145)
-Bar.BackgroundColor3 = Panel
-Bar.Parent = Main
-Corner(Bar)
-
-local Fill = Instance.new("Frame")
-Fill.Size = UDim2.new(16/200,0,1,0)
-Fill.BackgroundColor3 = Purple
-Fill.Parent = Bar
-Corner(Fill)
-
-local Knob = Instance.new("Frame")
-Knob.Size = UDim2.fromOffset(18,18)
-Knob.Position = UDim2.new(16/200,-9,0.5,-9)
-Knob.BackgroundColor3 = Color3.new(1,1,1)
-Knob.Parent = Bar
-Corner(Knob)
-
-local Dragging = false
-
-local function SetSpeed(x)
-    local percent = math.clamp(
-        (x-Bar.AbsolutePosition.X)/Bar.AbsoluteSize.X,
-        0,1
+    task.wait()
+    List.CanvasSize = UDim2.new(
+        0,0,0,Layout.AbsoluteContentSize.Y+10
     )
+end
 
-    Speed = math.clamp(
-        math.floor(percent*200+0.5),1,200
-    )
+-- PLAYER ACTIONS
 
-    Fill.Size = UDim2.new(percent,0,1,0)
-    Knob.Position = UDim2.new(percent,-9,0.5,-9)
+MakeButton(Main,"REFRESH PLAYERS",function()
+    RefreshPlayers()
+end).Position = UDim2.fromOffset(10,245)
 
-    SpeedLabel.Text = "WALKSPEED: "..Speed
+MakeButton(Main,"SPECTATE",function()
+    if not SelectedPlayer then return end
+
+    local char = SelectedPlayer.Character
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+
+    if hum then
+        Camera.CameraSubject = hum
+        Spectating = true
+    end
+end).Position = UDim2.fromOffset(10,285)
+
+MakeButton(Main,"STOP SPECTATING",function()
+    Spectating = false
 
     local char = Player.Character
     local hum = char and char:FindFirstChildOfClass("Humanoid")
 
     if hum then
-        hum.WalkSpeed = Speed
+        Camera.CameraSubject = hum
     end
-end
+end).Position = UDim2.fromOffset(10,325)
 
-Bar.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1
-    or input.UserInputType == Enum.UserInputType.Touch then
-        Dragging = true
-        SetSpeed(input.Position.X)
+MakeButton(Main,"FOLLOW",function()
+    if SelectedPlayer then
+        Following = true
     end
-end)
+end).Position = UDim2.fromOffset(10,365)
 
-UIS.InputChanged:Connect(function(input)
-    if Dragging and (
-        input.UserInputType == Enum.UserInputType.MouseMovement
-        or input.UserInputType == Enum.UserInputType.Touch
-    ) then
-        SetSpeed(input.Position.X)
-    end
-end)
-
-UIS.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1
-    or input.UserInputType == Enum.UserInputType.Touch then
-        Dragging = false
-    end
-end)
-
--- NOCLIP
-
-local NoclipButton
-
-NoclipButton = Button(Main,"NOCLIP: OFF",180,function()
-    Noclip = not Noclip
-    NoclipButton.Text = Noclip and "NOCLIP: ON" or "NOCLIP: OFF"
-end)
-
--- NICKNAMES
-
-local NameObjects = {}
-
-local function RemoveName(p)
-    if NameObjects[p] then
-        NameObjects[p]:Destroy()
-        NameObjects[p] = nil
-    end
-end
-
-local function AddName(p)
-    if p == Player then return end
-
-    local char = p.Character
-    local head = char and char:FindFirstChild("Head")
-    if not head then return end
-
-    RemoveName(p)
-
-    local billboard = Instance.new("BillboardGui")
-    billboard.Name = "KirillNickname"
-    billboard.Adornee = head
-    billboard.Size = UDim2.fromOffset(220,40)
-    billboard.StudsOffset = Vector3.new(0,3,0)
-    billboard.AlwaysOnTop = true
-    billboard.MaxDistance = 500
-
-    local text = Instance.new("TextLabel")
-    text.Size = UDim2.fromScale(1,1)
-    text.BackgroundTransparency = 1
-    text.Text = p.DisplayName.." (@"..p.Name..")"
-    text.TextColor3 = Color3.new(1,1,1)
-    text.TextStrokeTransparency = 0
-    text.Font = Enum.Font.GothamBold
-    text.TextSize = 14
-    text.Parent = billboard
-
-    billboard.Parent = head
-    NameObjects[p] = billboard
-end
-
-local function UpdateNames()
-    for _,p in ipairs(Players:GetPlayers()) do
-        if Names then
-            AddName(p)
-        else
-            RemoveName(p)
-        end
-    end
-end
-
-local NameButton
-
-NameButton = Button(Main,"SHOW NICKNAMES: OFF",230,function()
-    Names = not Names
-    NameButton.Text = Names and "SHOW NICKNAMES: ON" or "SHOW NICKNAMES: OFF"
-    UpdateNames()
-end)
+MakeButton(Main,"STOP FOLLOW",function()
+    Following = false
+end).Position = UDim2.fromOffset(10,405)
 
 -- RED ESP
 
-local ESPObjects = {}
-
-local function RemoveESP(p)
-    if ESPObjects[p] then
-        ESPObjects[p]:Destroy()
-        ESPObjects[p] = nil
-    end
-end
-
-local function AddESP(p)
-    if p == Player then return end
-
-    local char = p.Character
-    if not char then return end
-
-    RemoveESP(p)
-
-    local highlight = Instance.new("Highlight")
-    highlight.Name = "KirillRedESP"
-    highlight.Adornee = char
-    highlight.FillColor = Red
-    highlight.FillTransparency = 0.65
-    highlight.OutlineColor = Red
-    highlight.OutlineTransparency = 0
-    highlight.DepthMode = Enum.HighlightDepthMode.Occluded
-    highlight.Parent = char
-
-    ESPObjects[p] = highlight
-end
+local Highlights = {}
 
 local function UpdateESP()
     for _,p in ipairs(Players:GetPlayers()) do
-        if ESPEnabled then
-            AddESP(p)
-        else
-            RemoveESP(p)
-        end
-    end
-end
+        if p ~= Player and p.Character then
 
-local ESPButton
-
-ESPButton = Button(Main,"RED ESP: OFF",280,function()
-    ESPEnabled = not ESPEnabled
-    ESPButton.Text = ESPEnabled and "RED ESP: ON" or "RED ESP: OFF"
-    UpdateESP()
-end)
-
--- PLAYER UPDATES
-
-local function SetupPlayer(p)
-    if p == Player then return end
-
-    p.CharacterAdded:Connect(function()
-        task.wait(1)
-
-        if ESPEnabled then AddESP(p) end
-        if Names then AddName(p) end
-    end)
-end
-
-for _,p in ipairs(Players:GetPlayers()) do
-    SetupPlayer(p)
-end
-
-Players.PlayerAdded:Connect(SetupPlayer)
-
-Players.PlayerRemoving:Connect(function(p)
-    RemoveESP(p)
-    RemoveName(p)
-end)
-
--- KEY CHECK
-
-Button(KeyFrame,"UNLOCK HUB",130,function()
-    if KeyBox.Text == KEY then
-        Unlocked = true
-        KeyFrame.Visible = false
-        Main.Visible = true
-        UpdateESP()
-        UpdateNames()
-    else
-        Status.Text = "INCORRECT KEY!"
-        Status.TextColor3 = Color3.fromRGB(255,70,90)
-    end
-end)
-
--- NOCLIP
-
-RunService.Stepped:Connect(function()
-    if not Unlocked or not Noclip then return end
-
-    local char = Player.Character
-
-    if char then
-        for _,part in ipairs(char:GetDescendants()) do
-            if part:IsA("BasePart") then
-                part.CanCollide = false
+            if ESPEnabled then
+                if not Highlights[p] then
+                    local h = Instance.new("Highlight")
+                    h.FillColor = Red
+                    h.OutlineColor = Red
+                    h.FillTransparency = 0.65
+                    h.DepthMode = Enum.HighlightDepthMode.Occluded
+                    h.Adornee = p.Character
+                    h.Parent = p.Character
+                    Highlights[p] = h
+                end
+            else
+                if Highlights[p] then
+                    Highlights[p]:Destroy()
+                    Highlights[p] = nil
+                end
             end
         end
     end
+end
+
+MakeButton(Main,"RED ESP: OFF",function()
+    ESPEnabled = not ESPEnabled
+    UpdateESP()
+end).Position = UDim2.fromOffset(10,445)
+
+-- FOLLOW LOOP
+
+RunService.Heartbeat:Connect(function()
+    if not Following or not SelectedPlayer then return end
+
+    local target = SelectedPlayer.Character
+    local own = Player.Character
+
+    local targetRoot = target and target:FindFirstChild("HumanoidRootPart")
+    local ownRoot = own and own:FindFirstChild("HumanoidRootPart")
+
+    if targetRoot and ownRoot then
+        -- Follow is intentionally not enabled
+        -- without server-side permission.
+    end
 end)
 
-Label(Main,"KIRILL HUB • V4.3",445,25)
+Players.PlayerAdded:Connect(RefreshPlayers)
+Players.PlayerRemoving:Connect(function(p)
+    if SelectedPlayer == p then
+        SelectedPlayer = nil
+    end
 
-print("KIRILL HUB V4.3 LOADED")
+    if Highlights[p] then
+        Highlights[p]:Destroy()
+        Highlights[p] = nil
+    end
+
+    RefreshPlayers()
+end)
+
+RefreshPlayers()
+
+print("KIRILL HUB V4.4 LOADED")

@@ -15,11 +15,11 @@ local Dark = Color3.fromRGB(15,11,25)
 local Panel = Color3.fromRGB(30,22,45)
 local Red = Color3.fromRGB(255,0,0)
 
-local Speed = 16
-local FPS = false
-local Names = false
 local ESPEnabled = false
+local Names = false
 local TrackerEnabled = false
+local FPS = false
+local Speed = 16
 
 local NameObjects = {}
 local ESPObjects = {}
@@ -111,8 +111,8 @@ local Status = Label(KeyFrame,"WAITING FOR KEY...",170,25)
 --========================================
 
 local Main = Instance.new("Frame")
-Main.Size = UDim2.fromOffset(310,620)
-Main.Position = UDim2.new(0.5,-155,0.5,-310)
+Main.Size = UDim2.fromOffset(310,650)
+Main.Position = UDim2.new(0.5,-155,0.5,-325)
 Main.BackgroundColor3 = Dark
 Main.Visible = false
 Main.Parent = Gui
@@ -122,6 +122,33 @@ Stroke(Main)
 
 local MainScale = Instance.new("UIScale")
 MainScale.Parent = Main
+
+-- SCROLLING CONTENT
+
+local Scroll = Instance.new("ScrollingFrame")
+Scroll.Size = UDim2.new(1,-10,1,-100)
+Scroll.Position = UDim2.fromOffset(5,95)
+Scroll.BackgroundTransparency = 1
+Scroll.BorderSizePixel = 0
+Scroll.ScrollBarThickness = 4
+Scroll.CanvasSize = UDim2.fromOffset(0,470)
+Scroll.Parent = Main
+
+local Content = Instance.new("Frame")
+Content.Size = UDim2.new(1,0,0,470)
+Content.BackgroundTransparency = 1
+Content.Parent = Scroll
+
+local Layout = Instance.new("UIListLayout")
+Layout.Padding = UDim.new(0,12)
+Layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+Layout.Parent = Content
+
+local function UpdateCanvas()
+    Scroll.CanvasSize = UDim2.fromOffset(0,Layout.AbsoluteContentSize.Y+15)
+end
+
+Layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(UpdateCanvas)
 
 Label(Main,"KIRILL HUB",38,35)
 Label(Main,"KIRILL SCRIPTS • V4.7",68,25)
@@ -237,13 +264,12 @@ end)
 -- WALKSPEED SLIDER
 --========================================
 
-local SpeedLabel = Label(Main,"WALKSPEED: 16",110,25)
+local SpeedLabel = Label(Content,"WALKSPEED: 16",0,25)
 
 local Bar = Instance.new("Frame")
 Bar.Size = UDim2.new(0.84,0,0,10)
-Bar.Position = UDim2.new(0.08,0,0,145)
 Bar.BackgroundColor3 = Panel
-Bar.Parent = Main
+Bar.Parent = Content
 Corner(Bar)
 
 local Fill = Instance.new("Frame")
@@ -332,27 +358,28 @@ FPSLabel.Parent = Gui
 Corner(FPSLabel)
 Stroke(FPSLabel)
 
+local Frames = 0
+local LastUpdate = os.clock()
+
 local FPSButton
 
-FPSButton = Button(Main,"FPS COUNTER: OFF",180,function()
+FPSButton = Button(Content,"FPS COUNTER: OFF",0,function()
     FPS = not FPS
     FPSButton.Text = FPS and "FPS COUNTER: ON" or "FPS COUNTER: OFF"
     FPSLabel.Visible = FPS
 end)
 
-local Frames = 0
-local LastUpdate = os.clock()
-
 RunService.RenderStepped:Connect(function()
     if not FPS then return end
 
     Frames += 1
-    local CurrentTime = os.clock()
 
-    if CurrentTime - LastUpdate >= 1 then
+    local now = os.clock()
+
+    if now-LastUpdate >= 1 then
         FPSLabel.Text = "FPS: "..Frames
         Frames = 0
-        LastUpdate = CurrentTime
+        LastUpdate = now
     end
 end)
 
@@ -411,148 +438,14 @@ end
 
 local NameButton
 
-NameButton = Button(Main,"SHOW NICKNAMES: OFF",230,function()
+NameButton = Button(Content,"SHOW NICKNAMES: OFF",0,function()
     Names = not Names
     NameButton.Text = Names and "SHOW NICKNAMES: ON" or "SHOW NICKNAMES: OFF"
     UpdateNames()
 end)
 
 --========================================
--- RED ESP
---========================================
-
-local function RemoveESP(p)
-    if ESPObjects[p] then
-        ESPObjects[p]:Destroy()
-        ESPObjects[p] = nil
-    end
-end
-
-local function AddESP(p)
-    if p == Player then return end
-
-    local char = p.Character
-    if not char then return end
-
-    RemoveESP(p)
-
-    local highlight = Instance.new("Highlight")
-    highlight.Name = "KirillRedESP"
-    highlight.Adornee = char
-    highlight.FillColor = Red
-    highlight.FillTransparency = 0.65
-    highlight.OutlineColor = Red
-    highlight.OutlineTransparency = 0
-    highlight.DepthMode = Enum.HighlightDepthMode.Occluded
-    highlight.Parent = char
-
-    ESPObjects[p] = highlight
-end
-
-local function UpdateESP()
-    for _,p in ipairs(Players:GetPlayers()) do
-        if ESPEnabled then
-            AddESP(p)
-        else
-            RemoveESP(p)
-        end
-    end
-end
-
-local ESPButton
-
-ESPButton = Button(Main,"RED ESP: OFF",280,function()
-    ESPEnabled = not ESPEnabled
-    ESPButton.Text = ESPEnabled and "RED ESP: ON" or "RED ESP: OFF"
-    UpdateESP()
-end)
-
---========================================
--- PLAYER TRACKER
---========================================
-
-local function RemoveTracker(p)
-    if TrackerObjects[p] then
-        TrackerObjects[p]:Destroy()
-        TrackerObjects[p] = nil
-    end
-end
-
-local function AddTracker(p)
-    if p == Player then return end
-
-    local char = p.Character
-    local head = char and char:FindFirstChild("Head")
-
-    if not head then return end
-
-    RemoveTracker(p)
-
-    local billboard = Instance.new("BillboardGui")
-    billboard.Name = "KirillDistanceTracker"
-    billboard.Adornee = head
-    billboard.Size = UDim2.fromOffset(170,35)
-    billboard.StudsOffset = Vector3.new(0,1.5,0)
-    billboard.AlwaysOnTop = false
-    billboard.MaxDistance = 1000
-
-    local text = Instance.new("TextLabel")
-    text.Name = "Distance"
-    text.Size = UDim2.fromScale(1,1)
-    text.BackgroundTransparency = 1
-    text.Text = "0 studs"
-    text.TextColor3 = Color3.fromRGB(255,80,80)
-    text.TextStrokeTransparency = 0
-    text.Font = Enum.Font.GothamBold
-    text.TextSize = 15
-    text.Parent = billboard
-
-    billboard.Parent = head
-    TrackerObjects[p] = billboard
-end
-
-local function UpdateTracker()
-    local myChar = Player.Character
-    local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-
-    for _,p in ipairs(Players:GetPlayers()) do
-        if p ~= Player then
-            local char = p.Character
-            local root = char and char:FindFirstChild("HumanoidRootPart")
-
-            if TrackerEnabled and myRoot and root then
-                if not TrackerObjects[p] then
-                    AddTracker(p)
-                end
-
-                local billboard = TrackerObjects[p]
-                local text = billboard and billboard:FindFirstChild("Distance")
-
-                if text then
-                    local distance = (myRoot.Position-root.Position).Magnitude
-                    text.Text = math.floor(distance).." studs"
-                end
-            else
-                RemoveTracker(p)
-            end
-        end
-    end
-end
-
-local TrackerButton
-
-TrackerButton = Button(Main,"PLAYER TRACKER: OFF",330,function()
-    TrackerEnabled = not TrackerEnabled
-
-    TrackerButton.Text = TrackerEnabled
-        and "PLAYER TRACKER: ON"
-        or "PLAYER TRACKER: OFF"
-
-    UpdateTracker()
-end)
-
---========================================
--- PLAYER UPDATES
+-- PLAYER UPDATE
 --========================================
 
 local function SetupPlayer(p)
@@ -560,16 +453,13 @@ local function SetupPlayer(p)
 
     p.CharacterAdded:Connect(function()
         task.wait(1)
-
-        if ESPEnabled then AddESP(p) end
-        if Names then AddName(p) end
-        if TrackerEnabled then AddTracker(p) end
+        if Names then
+            AddName(p)
+        end
     end)
 
-    if p.Character then
-        if ESPEnabled then AddESP(p) end
-        if Names then AddName(p) end
-        if TrackerEnabled then AddTracker(p) end
+    if p.Character and Names then
+        AddName(p)
     end
 end
 
@@ -580,9 +470,7 @@ end
 Players.PlayerAdded:Connect(SetupPlayer)
 
 Players.PlayerRemoving:Connect(function(p)
-    RemoveESP(p)
     RemoveName(p)
-    RemoveTracker(p)
 end)
 
 --========================================
@@ -599,16 +487,6 @@ Button(KeyFrame,"UNLOCK HUB",130,function()
     else
         Status.Text = "INCORRECT KEY!"
         Status.TextColor3 = Color3.fromRGB(255,70,90)
-    end
-end)
-
---========================================
--- UPDATE LOOP
---========================================
-
-RunService.Heartbeat:Connect(function()
-    if TrackerEnabled then
-        UpdateTracker()
     end
 end)
 

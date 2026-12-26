@@ -8,6 +8,7 @@ local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 
 local Player = Players.LocalPlayer
+local KEY = "joinggkirillscripts"
 
 local Purple = Color3.fromRGB(160,90,255)
 local Dark = Color3.fromRGB(15,11,25)
@@ -18,8 +19,6 @@ local Unlocked = false
 local ESPEnabled = false
 local Names = false
 local TrackerEnabled = false
-local Noclip = false
-local Speed = 16
 
 --========================================
 -- GUI
@@ -66,10 +65,8 @@ local function Button(parent,text,y,callback)
     b.Font = Enum.Font.GothamBold
     b.TextSize = 13
     b.Parent = parent
-
     Corner(b)
     Stroke(b)
-
     b.MouseButton1Click:Connect(callback)
     return b
 end
@@ -77,8 +74,6 @@ end
 --========================================
 -- KEY WINDOW
 --========================================
-
-local KEY = "joinggkirillscripts"
 
 local KeyFrame = Instance.new("Frame")
 KeyFrame.Size = UDim2.fromOffset(310,220)
@@ -100,7 +95,6 @@ KeyBox.Text = ""
 KeyBox.BackgroundColor3 = Panel
 KeyBox.TextColor3 = Color3.new(1,1,1)
 KeyBox.Parent = KeyFrame
-
 Corner(KeyBox)
 
 local Status = Label(KeyFrame,"WAITING FOR KEY...",170,25)
@@ -233,88 +227,6 @@ Yes.MouseButton1Click:Connect(function()
 end)
 
 --========================================
--- SPEED SLIDER
---========================================
-
-local SpeedLabel = Label(Main,"WALKSPEED: 16",110,25)
-
-local Bar = Instance.new("Frame")
-Bar.Size = UDim2.new(0.84,0,0,10)
-Bar.Position = UDim2.new(0.08,0,0,145)
-Bar.BackgroundColor3 = Panel
-Bar.Parent = Main
-
-Corner(Bar)
-
-local Fill = Instance.new("Frame")
-Fill.Size = UDim2.new(16/200,0,1,0)
-Fill.BackgroundColor3 = Purple
-Fill.Parent = Bar
-
-Corner(Fill)
-
-local Knob = Instance.new("Frame")
-Knob.Size = UDim2.fromOffset(18,18)
-Knob.Position = UDim2.new(16/200,-9,0.5,-9)
-Knob.BackgroundColor3 = Color3.new(1,1,1)
-Knob.Parent = Bar
-
-Corner(Knob)
-
-local Dragging = false
-
-local function SetSpeed(x)
-    local percent = math.clamp(
-        (x-Bar.AbsolutePosition.X)/Bar.AbsoluteSize.X,
-        0,1
-    )
-
-    Speed = math.clamp(
-        math.floor(percent*200+0.5),1,200
-    )
-
-    Fill.Size = UDim2.new(percent,0,1,0)
-    Knob.Position = UDim2.new(percent,-9,0.5,-9)
-
-    SpeedLabel.Text = "WALKSPEED: "..Speed
-end
-
-Bar.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1
-    or input.UserInputType == Enum.UserInputType.Touch then
-        Dragging = true
-        SetSpeed(input.Position.X)
-    end
-end)
-
-UIS.InputChanged:Connect(function(input)
-    if Dragging and (
-        input.UserInputType == Enum.UserInputType.MouseMovement
-        or input.UserInputType == Enum.UserInputType.Touch
-    ) then
-        SetSpeed(input.Position.X)
-    end
-end)
-
-UIS.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1
-    or input.UserInputType == Enum.UserInputType.Touch then
-        Dragging = false
-    end
-end)
-
---========================================
--- NOCLIP STATUS
---========================================
-
-local NoclipButton
-
-NoclipButton = Button(Main,"NOCLIP: OFF",180,function()
-    Noclip = not Noclip
-    NoclipButton.Text = Noclip and "NOCLIP: ON" or "NOCLIP: OFF"
-end)
-
---========================================
 -- NICKNAMES
 --========================================
 
@@ -371,7 +283,7 @@ end
 
 local NameButton
 
-NameButton = Button(Main,"SHOW NICKNAMES: OFF",230,function()
+NameButton = Button(Main,"SHOW NICKNAMES: OFF",180,function()
     Names = not Names
     NameButton.Text = Names and "SHOW NICKNAMES: ON" or "SHOW NICKNAMES: OFF"
     UpdateNames()
@@ -423,7 +335,7 @@ end
 
 local ESPButton
 
-ESPButton = Button(Main,"RED ESP: OFF",280,function()
+ESPButton = Button(Main,"RED ESP: OFF",230,function()
     ESPEnabled = not ESPEnabled
     ESPButton.Text = ESPEnabled and "RED ESP: ON" or "RED ESP: OFF"
     UpdateESP()
@@ -433,31 +345,72 @@ end)
 -- PLAYER TRACKER
 --========================================
 
-local TrackerLabel = Label(Main,"TARGET: NONE",335,30)
+local TrackerObjects = {}
+
+local function RemoveTracker(p)
+    if TrackerObjects[p] then
+        TrackerObjects[p]:Destroy()
+        TrackerObjects[p] = nil
+    end
+end
+
+local function AddTracker(p)
+    if p == Player then return end
+
+    local char = p.Character
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+
+    if not root then return end
+
+    RemoveTracker(p)
+
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "KirillDistanceTracker"
+    billboard.Adornee = root
+    billboard.Size = UDim2.fromOffset(150,35)
+    billboard.StudsOffset = Vector3.new(0,0,0)
+    billboard.AlwaysOnTop = true
+    billboard.MaxDistance = 1000
+
+    local text = Instance.new("TextLabel")
+    text.Size = UDim2.fromScale(1,1)
+    text.BackgroundTransparency = 1
+    text.Text = "0 studs"
+    text.TextColor3 = Color3.new(1,1,1)
+    text.TextStrokeTransparency = 0
+    text.Font = Enum.Font.GothamBold
+    text.TextSize = 15
+    text.Parent = billboard
+
+    billboard.Parent = root
+    TrackerObjects[p] = billboard
+end
 
 local TrackerButton
 
-TrackerButton = Button(Main,"PLAYER TRACKER: OFF",370,function()
+TrackerButton = Button(Main,"PLAYER TRACKER: OFF",280,function()
     TrackerEnabled = not TrackerEnabled
 
     TrackerButton.Text = TrackerEnabled
         and "PLAYER TRACKER: ON"
         or "PLAYER TRACKER: OFF"
+
+    for _,p in ipairs(Players:GetPlayers()) do
+        if TrackerEnabled then
+            AddTracker(p)
+        else
+            RemoveTracker(p)
+        end
+    end
 end)
 
-RunService.RenderStepped:Connect(function()
-    if not TrackerEnabled then
-        TrackerLabel.Text = "TARGET: NONE"
-        return
-    end
+RunService.Heartbeat:Connect(function()
+    if not TrackerEnabled then return end
 
     local myChar = Player.Character
     local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
 
     if not myRoot then return end
-
-    local closestPlayer
-    local closestDistance = math.huge
 
     for _,p in ipairs(Players:GetPlayers()) do
         if p ~= Player then
@@ -465,23 +418,21 @@ RunService.RenderStepped:Connect(function()
             local root = char and char:FindFirstChild("HumanoidRootPart")
 
             if root then
-                local distance =
-                    (myRoot.Position-root.Position).Magnitude
-
-                if distance < closestDistance then
-                    closestDistance = distance
-                    closestPlayer = p
+                if not TrackerObjects[p] then
+                    AddTracker(p)
                 end
+
+                local billboard = TrackerObjects[p]
+                local text = billboard and billboard:FindFirstChildOfClass("TextLabel")
+
+                if text then
+                    local distance = (myRoot.Position-root.Position).Magnitude
+                    text.Text = math.floor(distance).." studs"
+                end
+            else
+                RemoveTracker(p)
             end
         end
-    end
-
-    if closestPlayer then
-        TrackerLabel.Text =
-            "TARGET: "..closestPlayer.Name..
-            " | "..math.floor(closestDistance).." studs"
-    else
-        TrackerLabel.Text = "TARGET: NONE"
     end
 end)
 
@@ -495,13 +446,9 @@ local function SetupPlayer(p)
     p.CharacterAdded:Connect(function()
         task.wait(1)
 
-        if ESPEnabled then
-            AddESP(p)
-        end
-
-        if Names then
-            AddName(p)
-        end
+        if ESPEnabled then AddESP(p) end
+        if Names then AddName(p) end
+        if TrackerEnabled then AddTracker(p) end
     end)
 end
 
@@ -514,6 +461,7 @@ Players.PlayerAdded:Connect(SetupPlayer)
 Players.PlayerRemoving:Connect(function(p)
     RemoveESP(p)
     RemoveName(p)
+    RemoveTracker(p)
 end)
 
 --========================================
@@ -534,8 +482,9 @@ Button(KeyFrame,"UNLOCK HUB",130,function()
 end)
 
 --========================================
--- NOCLIP STATUS
+-- FOOTER
 --========================================
 
 Label(Main,"KIRILL HUB • V4.4",475,25)
+
 print("KIRILL HUB V4.4 LOADED")

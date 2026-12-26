@@ -1,5 +1,6 @@
+
 --========================================
---          KIRILL HUB V4.4
+--          KIRILL HUB V4.5
 --          KIRILL SCRIPTS
 --========================================
 
@@ -15,10 +16,13 @@ local Dark = Color3.fromRGB(15,11,25)
 local Panel = Color3.fromRGB(30,22,45)
 local Red = Color3.fromRGB(255,0,0)
 
-local Unlocked = false
 local ESPEnabled = false
 local Names = false
 local TrackerEnabled = false
+
+local NameObjects = {}
+local ESPObjects = {}
+local TrackerObjects = {}
 
 --========================================
 -- GUI
@@ -65,8 +69,10 @@ local function Button(parent,text,y,callback)
     b.Font = Enum.Font.GothamBold
     b.TextSize = 13
     b.Parent = parent
+
     Corner(b)
     Stroke(b)
+
     b.MouseButton1Click:Connect(callback)
     return b
 end
@@ -85,7 +91,7 @@ Corner(KeyFrame)
 Stroke(KeyFrame)
 
 Label(KeyFrame,"KIRILL HUB",12,35)
-Label(KeyFrame,"KIRILL SCRIPTS • V4.4",48,25)
+Label(KeyFrame,"KIRILL SCRIPTS • V4.5",48,25)
 
 local KeyBox = Instance.new("TextBox")
 KeyBox.Size = UDim2.new(0.84,0,0,38)
@@ -94,7 +100,10 @@ KeyBox.PlaceholderText = "Enter access key..."
 KeyBox.Text = ""
 KeyBox.BackgroundColor3 = Panel
 KeyBox.TextColor3 = Color3.new(1,1,1)
+KeyBox.Font = Enum.Font.Gotham
+KeyBox.TextSize = 14
 KeyBox.Parent = KeyFrame
+
 Corner(KeyBox)
 
 local Status = Label(KeyFrame,"WAITING FOR KEY...",170,25)
@@ -117,7 +126,7 @@ local MainScale = Instance.new("UIScale")
 MainScale.Parent = Main
 
 Label(Main,"KIRILL HUB",38,35)
-Label(Main,"KIRILL SCRIPTS • V4.4",68,25)
+Label(Main,"KIRILL SCRIPTS • V4.5",68,25)
 
 --========================================
 -- THREE DOTS
@@ -230,8 +239,6 @@ end)
 -- NICKNAMES
 --========================================
 
-local NameObjects = {}
-
 local function RemoveName(p)
     if NameObjects[p] then
         NameObjects[p]:Destroy()
@@ -254,7 +261,7 @@ local function AddName(p)
     billboard.Adornee = head
     billboard.Size = UDim2.fromOffset(220,40)
     billboard.StudsOffset = Vector3.new(0,3,0)
-    billboard.AlwaysOnTop = true
+    billboard.AlwaysOnTop = false
     billboard.MaxDistance = 500
 
     local text = Instance.new("TextLabel")
@@ -285,15 +292,17 @@ local NameButton
 
 NameButton = Button(Main,"SHOW NICKNAMES: OFF",180,function()
     Names = not Names
-    NameButton.Text = Names and "SHOW NICKNAMES: ON" or "SHOW NICKNAMES: OFF"
+
+    NameButton.Text = Names
+        and "SHOW NICKNAMES: ON"
+        or "SHOW NICKNAMES: OFF"
+
     UpdateNames()
 end)
 
 --========================================
 -- RED ESP
 --========================================
-
-local ESPObjects = {}
 
 local function RemoveESP(p)
     if ESPObjects[p] then
@@ -337,15 +346,17 @@ local ESPButton
 
 ESPButton = Button(Main,"RED ESP: OFF",230,function()
     ESPEnabled = not ESPEnabled
-    ESPButton.Text = ESPEnabled and "RED ESP: ON" or "RED ESP: OFF"
+
+    ESPButton.Text = ESPEnabled
+        and "RED ESP: ON"
+        or "RED ESP: OFF"
+
     UpdateESP()
 end)
 
 --========================================
 -- PLAYER TRACKER
 --========================================
-
-local TrackerObjects = {}
 
 local function RemoveTracker(p)
     if TrackerObjects[p] then
@@ -367,16 +378,17 @@ local function AddTracker(p)
     local billboard = Instance.new("BillboardGui")
     billboard.Name = "KirillDistanceTracker"
     billboard.Adornee = root
-    billboard.Size = UDim2.fromOffset(150,35)
-    billboard.StudsOffset = Vector3.new(0,0,0)
-    billboard.AlwaysOnTop = true
+    billboard.Size = UDim2.fromOffset(170,35)
+    billboard.StudsOffset = Vector3.new(0,2,0)
+    billboard.AlwaysOnTop = false
     billboard.MaxDistance = 1000
 
     local text = Instance.new("TextLabel")
+    text.Name = "Distance"
     text.Size = UDim2.fromScale(1,1)
     text.BackgroundTransparency = 1
     text.Text = "0 studs"
-    text.TextColor3 = Color3.new(1,1,1)
+    text.TextColor3 = Color3.fromRGB(255,80,80)
     text.TextStrokeTransparency = 0
     text.Font = Enum.Font.GothamBold
     text.TextSize = 15
@@ -384,6 +396,36 @@ local function AddTracker(p)
 
     billboard.Parent = root
     TrackerObjects[p] = billboard
+end
+
+local function UpdateTracker()
+    local myChar = Player.Character
+    local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+
+    for _,p in ipairs(Players:GetPlayers()) do
+        if p ~= Player then
+            local char = p.Character
+            local root = char and char:FindFirstChild("HumanoidRootPart")
+
+            if TrackerEnabled and myRoot and root then
+                if not TrackerObjects[p] then
+                    AddTracker(p)
+                end
+
+                local billboard = TrackerObjects[p]
+                local text = billboard and billboard:FindFirstChild("Distance")
+
+                if text then
+                    local distance =
+                        (myRoot.Position - root.Position).Magnitude
+
+                    text.Text = math.floor(distance).." studs"
+                end
+            else
+                RemoveTracker(p)
+            end
+        end
+    end
 end
 
 local TrackerButton
@@ -395,43 +437,11 @@ TrackerButton = Button(Main,"PLAYER TRACKER: OFF",280,function()
         and "PLAYER TRACKER: ON"
         or "PLAYER TRACKER: OFF"
 
-    for _,p in ipairs(Players:GetPlayers()) do
-        if TrackerEnabled then
-            AddTracker(p)
-        else
+    if TrackerEnabled then
+        UpdateTracker()
+    else
+        for p in pairs(TrackerObjects) do
             RemoveTracker(p)
-        end
-    end
-end)
-
-RunService.Heartbeat:Connect(function()
-    if not TrackerEnabled then return end
-
-    local myChar = Player.Character
-    local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-
-    if not myRoot then return end
-
-    for _,p in ipairs(Players:GetPlayers()) do
-        if p ~= Player then
-            local char = p.Character
-            local root = char and char:FindFirstChild("HumanoidRootPart")
-
-            if root then
-                if not TrackerObjects[p] then
-                    AddTracker(p)
-                end
-
-                local billboard = TrackerObjects[p]
-                local text = billboard and billboard:FindFirstChildOfClass("TextLabel")
-
-                if text then
-                    local distance = (myRoot.Position-root.Position).Magnitude
-                    text.Text = math.floor(distance).." studs"
-                end
-            else
-                RemoveTracker(p)
-            end
         end
     end
 end)
@@ -446,10 +456,24 @@ local function SetupPlayer(p)
     p.CharacterAdded:Connect(function()
         task.wait(1)
 
+        if ESPEnabled then
+            AddESP(p)
+        end
+
+        if Names then
+            AddName(p)
+        end
+
+        if TrackerEnabled then
+            AddTracker(p)
+        end
+    end)
+
+    if p.Character then
         if ESPEnabled then AddESP(p) end
         if Names then AddName(p) end
         if TrackerEnabled then AddTracker(p) end
-    end)
+    end
 end
 
 for _,p in ipairs(Players:GetPlayers()) do
@@ -470,11 +494,12 @@ end)
 
 Button(KeyFrame,"UNLOCK HUB",130,function()
     if KeyBox.Text == KEY then
-        Unlocked = true
         KeyFrame.Visible = false
         Main.Visible = true
+
         UpdateESP()
         UpdateNames()
+        UpdateTracker()
     else
         Status.Text = "INCORRECT KEY!"
         Status.TextColor3 = Color3.fromRGB(255,70,90)
@@ -482,9 +507,18 @@ Button(KeyFrame,"UNLOCK HUB",130,function()
 end)
 
 --========================================
+-- UPDATE LOOP
+--========================================
+
+RunService.Heartbeat:Connect(function()
+    if TrackerEnabled then
+        UpdateTracker()
+    end
+end)
+
+--========================================
 -- FOOTER
 --========================================
 
-Label(Main,"KIRILL HUB • V4.4",475,25)
-
-print("KIRILL HUB V4.4 LOADED")
+Label(Main,"KIRILL HUB • V4.5",475,25)
+print("KIRILL HUB V4.5 LOADED") 

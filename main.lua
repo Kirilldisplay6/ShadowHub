@@ -13,12 +13,21 @@ local KEY = "joinggkirillscripts"
 local Purple = Color3.fromRGB(160,90,255)
 local Dark = Color3.fromRGB(15,11,25)
 local Panel = Color3.fromRGB(30,22,45)
+local Red = Color3.fromRGB(255,0,0)
 
 local Speed = 16
 local FPS = false
 local Names = false
+local ESPEnabled = false
+local TrackerEnabled = false
 
 local NameObjects = {}
+local ESPObjects = {}
+local TrackerObjects = {}
+
+--========================================
+-- GUI
+--========================================
 
 local Gui = Instance.new("ScreenGui")
 Gui.Name = "KirillHub"
@@ -67,7 +76,9 @@ local function Button(parent,text,y,callback)
     return b
 end
 
+--========================================
 -- KEY WINDOW
+--========================================
 
 local KeyFrame = Instance.new("Frame")
 KeyFrame.Size = UDim2.fromOffset(310,220)
@@ -95,11 +106,13 @@ Corner(KeyBox)
 
 local Status = Label(KeyFrame,"WAITING FOR KEY...",170,25)
 
+--========================================
 -- MAIN WINDOW
+--========================================
 
 local Main = Instance.new("Frame")
-Main.Size = UDim2.fromOffset(310,570)
-Main.Position = UDim2.new(0.5,-155,0.5,-285)
+Main.Size = UDim2.fromOffset(310,620)
+Main.Position = UDim2.new(0.5,-155,0.5,-310)
 Main.BackgroundColor3 = Dark
 Main.Visible = false
 Main.Parent = Gui
@@ -113,7 +126,9 @@ MainScale.Parent = Main
 Label(Main,"KIRILL HUB",38,35)
 Label(Main,"KIRILL SCRIPTS • V4.7",68,25)
 
--- WINDOW DOTS
+--========================================
+-- THREE DOTS
+--========================================
 
 local Dots = Instance.new("Frame")
 Dots.Size = UDim2.fromOffset(100,28)
@@ -136,7 +151,9 @@ local GreenDot = MakeDot(Color3.fromRGB(0,220,80),0)
 local YellowDot = MakeDot(Color3.fromRGB(255,210,0),35)
 local RedDot = MakeDot(Color3.fromRGB(255,40,40),70)
 
+--========================================
 -- FLOATING BUTTON
+--========================================
 
 local FloatButton = Instance.new("TextButton")
 FloatButton.Size = UDim2.fromOffset(115,45)
@@ -169,7 +186,9 @@ YellowDot.MouseButton1Click:Connect(function()
     FloatButton.Visible = true
 end)
 
+--========================================
 -- CLOSE CONFIRMATION
+--========================================
 
 local Confirm = Instance.new("Frame")
 Confirm.Size = UDim2.fromOffset(270,150)
@@ -179,7 +198,7 @@ Confirm.Visible = false
 Confirm.Parent = Gui
 
 Corner(Confirm)
-Stroke(Confirm,Color3.fromRGB(255,0,0))
+Stroke(Confirm,Red)
 
 Label(Confirm,"CLOSE KIRILL HUB?",12,30)
 Label(Confirm,"Are you sure you want to close?",45,30)
@@ -214,7 +233,9 @@ Yes.MouseButton1Click:Connect(function()
     Gui:Destroy()
 end)
 
+--========================================
 -- WALKSPEED SLIDER
+--========================================
 
 local SpeedLabel = Label(Main,"WALKSPEED: 16",110,25)
 
@@ -243,6 +264,7 @@ local Dragging = false
 local function ApplySpeed()
     local character = Player.Character
     local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+
     if humanoid then
         humanoid.WalkSpeed = Speed
     end
@@ -258,8 +280,8 @@ local function SetSpeed(x)
 
     Fill.Size = UDim2.new(percent,0,1,0)
     Knob.Position = UDim2.new(percent,-9,0.5,-9)
-    SpeedLabel.Text = "WALKSPEED: "..Speed
 
+    SpeedLabel.Text = "WALKSPEED: "..Speed
     ApplySpeed()
 end
 
@@ -292,7 +314,9 @@ Player.CharacterAdded:Connect(function()
     ApplySpeed()
 end)
 
+--========================================
 -- FPS COUNTER
+--========================================
 
 local FPSLabel = Instance.new("TextLabel")
 FPSLabel.Size = UDim2.fromOffset(150,30)
@@ -323,7 +347,6 @@ RunService.RenderStepped:Connect(function()
     if not FPS then return end
 
     Frames += 1
-
     local CurrentTime = os.clock()
 
     if CurrentTime - LastUpdate >= 1 then
@@ -333,7 +356,9 @@ RunService.RenderStepped:Connect(function()
     end
 end)
 
--- NICKNAMES (LOCAL PROJECT)
+--========================================
+-- NICKNAMES
+--========================================
 
 local function RemoveName(p)
     if NameObjects[p] then
@@ -392,32 +417,204 @@ NameButton = Button(Main,"SHOW NICKNAMES: OFF",230,function()
     UpdateNames()
 end)
 
-Players.PlayerAdded:Connect(function(p)
+--========================================
+-- RED ESP
+--========================================
+
+local function RemoveESP(p)
+    if ESPObjects[p] then
+        ESPObjects[p]:Destroy()
+        ESPObjects[p] = nil
+    end
+end
+
+local function AddESP(p)
+    if p == Player then return end
+
+    local char = p.Character
+    if not char then return end
+
+    RemoveESP(p)
+
+    local highlight = Instance.new("Highlight")
+    highlight.Name = "KirillRedESP"
+    highlight.Adornee = char
+    highlight.FillColor = Red
+    highlight.FillTransparency = 0.65
+    highlight.OutlineColor = Red
+    highlight.OutlineTransparency = 0
+    highlight.DepthMode = Enum.HighlightDepthMode.Occluded
+    highlight.Parent = char
+
+    ESPObjects[p] = highlight
+end
+
+local function UpdateESP()
+    for _,p in ipairs(Players:GetPlayers()) do
+        if ESPEnabled then
+            AddESP(p)
+        else
+            RemoveESP(p)
+        end
+    end
+end
+
+local ESPButton
+
+ESPButton = Button(Main,"RED ESP: OFF",280,function()
+    ESPEnabled = not ESPEnabled
+    ESPButton.Text = ESPEnabled and "RED ESP: ON" or "RED ESP: OFF"
+    UpdateESP()
+end)
+
+--========================================
+-- PLAYER TRACKER
+--========================================
+
+local function RemoveTracker(p)
+    if TrackerObjects[p] then
+        TrackerObjects[p]:Destroy()
+        TrackerObjects[p] = nil
+    end
+end
+
+local function AddTracker(p)
+    if p == Player then return end
+
+    local char = p.Character
+    local head = char and char:FindFirstChild("Head")
+
+    if not head then return end
+
+    RemoveTracker(p)
+
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "KirillDistanceTracker"
+    billboard.Adornee = head
+    billboard.Size = UDim2.fromOffset(170,35)
+    billboard.StudsOffset = Vector3.new(0,1.5,0)
+    billboard.AlwaysOnTop = false
+    billboard.MaxDistance = 1000
+
+    local text = Instance.new("TextLabel")
+    text.Name = "Distance"
+    text.Size = UDim2.fromScale(1,1)
+    text.BackgroundTransparency = 1
+    text.Text = "0 studs"
+    text.TextColor3 = Color3.fromRGB(255,80,80)
+    text.TextStrokeTransparency = 0
+    text.Font = Enum.Font.GothamBold
+    text.TextSize = 15
+    text.Parent = billboard
+
+    billboard.Parent = head
+    TrackerObjects[p] = billboard
+end
+
+local function UpdateTracker()
+    local myChar = Player.Character
+    local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+
+    for _,p in ipairs(Players:GetPlayers()) do
+        if p ~= Player then
+            local char = p.Character
+            local root = char and char:FindFirstChild("HumanoidRootPart")
+
+            if TrackerEnabled and myRoot and root then
+                if not TrackerObjects[p] then
+                    AddTracker(p)
+                end
+
+                local billboard = TrackerObjects[p]
+                local text = billboard and billboard:FindFirstChild("Distance")
+
+                if text then
+                    local distance = (myRoot.Position-root.Position).Magnitude
+                    text.Text = math.floor(distance).." studs"
+                end
+            else
+                RemoveTracker(p)
+            end
+        end
+    end
+end
+
+local TrackerButton
+
+TrackerButton = Button(Main,"PLAYER TRACKER: OFF",330,function()
+    TrackerEnabled = not TrackerEnabled
+
+    TrackerButton.Text = TrackerEnabled
+        and "PLAYER TRACKER: ON"
+        or "PLAYER TRACKER: OFF"
+
+    UpdateTracker()
+end)
+
+--========================================
+-- PLAYER UPDATES
+--========================================
+
+local function SetupPlayer(p)
+    if p == Player then return end
+
     p.CharacterAdded:Connect(function()
         task.wait(1)
-        if Names then
-            AddName(p)
-        end
+
+        if ESPEnabled then AddESP(p) end
+        if Names then AddName(p) end
+        if TrackerEnabled then AddTracker(p) end
     end)
-end)
+
+    if p.Character then
+        if ESPEnabled then AddESP(p) end
+        if Names then AddName(p) end
+        if TrackerEnabled then AddTracker(p) end
+    end
+end
+
+for _,p in ipairs(Players:GetPlayers()) do
+    SetupPlayer(p)
+end
+
+Players.PlayerAdded:Connect(SetupPlayer)
 
 Players.PlayerRemoving:Connect(function(p)
+    RemoveESP(p)
     RemoveName(p)
+    RemoveTracker(p)
 end)
 
+--========================================
 -- KEY CHECK
+--========================================
 
 Button(KeyFrame,"UNLOCK HUB",130,function()
     if KeyBox.Text == KEY then
         KeyFrame.Visible = false
         Main.Visible = true
-        ApplySpeed()
+
         UpdateNames()
+        ApplySpeed()
     else
         Status.Text = "INCORRECT KEY!"
         Status.TextColor3 = Color3.fromRGB(255,70,90)
     end
 end)
+
+--========================================
+-- UPDATE LOOP
+--========================================
+
+RunService.Heartbeat:Connect(function()
+    if TrackerEnabled then
+        UpdateTracker()
+    end
+end)
+
+--========================================
+-- FOOTER
+--========================================
 
 Label(Main,"KIRILL HUB • V4.7",510,25)
 print("KIRILL HUB V4.7 LOADED") 

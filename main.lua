@@ -1,5 +1,5 @@
 --========================================
---          KIRILL HUB V4.9
+--          KIRILL HUB V5.0
 --          KIRILL SCRIPTS
 --========================================
 
@@ -18,11 +18,13 @@ local Red = Color3.fromRGB(255,0,0)
 local ESPEnabled = false
 local Names = false
 local TrackerEnabled = false
+local HitboxViewerEnabled = false
 local Speed = 16
 
 local NameObjects = {}
 local ESPObjects = {}
 local TrackerObjects = {}
+local HitboxObjects = {}
 
 --========================================
 -- GUI
@@ -89,7 +91,7 @@ Corner(KeyFrame)
 Stroke(KeyFrame)
 
 Label(KeyFrame,"KIRILL HUB",12,35)
-Label(KeyFrame,"KIRILL SCRIPTS • V4.9",48,25)
+Label(KeyFrame,"KIRILL SCRIPTS • V5.0",48,25)
 
 local KeyBox = Instance.new("TextBox")
 KeyBox.Size = UDim2.new(0.84,0,0,38)
@@ -110,8 +112,8 @@ local Status = Label(KeyFrame,"WAITING FOR KEY...",170,25)
 --========================================
 
 local Main = Instance.new("Frame")
-Main.Size = UDim2.fromOffset(310,620)
-Main.Position = UDim2.new(0.5,-155,0.5,-310)
+Main.Size = UDim2.fromOffset(310,660)
+Main.Position = UDim2.new(0.5,-155,0.5,-330)
 Main.BackgroundColor3 = Dark
 Main.Visible = false
 Main.Parent = Gui
@@ -123,7 +125,7 @@ local MainScale = Instance.new("UIScale")
 MainScale.Parent = Main
 
 Label(Main,"KIRILL HUB",38,35)
-Label(Main,"KIRILL SCRIPTS • V4.9",68,25)
+Label(Main,"KIRILL SCRIPTS • V5.0",68,25)
 
 --========================================
 -- THREE DOTS
@@ -275,15 +277,12 @@ local function SetSpeed(x)
         0,1
     )
 
-    Speed = math.clamp(
-        math.floor(percent*200+0.5),1,200
-    )
+    Speed = math.clamp(math.floor(percent*200+0.5),1,200)
 
     Fill.Size = UDim2.new(percent,0,1,0)
     Knob.Position = UDim2.new(percent,-9,0.5,-9)
 
     SpeedLabel.Text = "WALKSPEED: "..Speed
-
     ApplySpeed()
 end
 
@@ -489,9 +488,7 @@ local function UpdateTracker()
                 local text = billboard and billboard:FindFirstChild("Distance")
 
                 if text then
-                    local distance =
-                        (myRoot.Position-root.Position).Magnitude
-
+                    local distance = (myRoot.Position-root.Position).Magnitude
                     text.Text = math.floor(distance).." studs"
                 end
             else
@@ -520,6 +517,60 @@ TrackerButton = Button(Main,"PLAYER TRACKER: OFF",280,function()
 end)
 
 --========================================
+-- HITBOX VIEWER
+--========================================
+
+local function RemoveHitbox(p)
+    if HitboxObjects[p] then
+        HitboxObjects[p]:Destroy()
+        HitboxObjects[p] = nil
+    end
+end
+
+local function AddHitbox(p)
+    if p == Player then return end
+
+    local char = p.Character
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+
+    if not root then return end
+
+    RemoveHitbox(p)
+
+    local box = Instance.new("SelectionBox")
+    box.Name = "KirillHitboxViewer"
+    box.Adornee = root
+    box.Color3 = Red
+    box.LineThickness = 0.04
+    box.SurfaceTransparency = 1
+    box.Parent = root
+
+    HitboxObjects[p] = box
+end
+
+local function UpdateHitboxes()
+    for _,p in ipairs(Players:GetPlayers()) do
+        if HitboxViewerEnabled then
+            AddHitbox(p)
+        else
+            RemoveHitbox(p)
+        end
+    end
+end
+
+local HitboxButton
+
+HitboxButton = Button(Main,"HITBOX VIEWER: OFF",330,function()
+    HitboxViewerEnabled = not HitboxViewerEnabled
+
+    HitboxButton.Text = HitboxViewerEnabled
+        and "HITBOX VIEWER: ON"
+        or "HITBOX VIEWER: OFF"
+
+    UpdateHitboxes()
+end)
+
+--========================================
 -- PLAYER UPDATES
 --========================================
 
@@ -532,12 +583,14 @@ local function SetupPlayer(p)
         if ESPEnabled then AddESP(p) end
         if Names then AddName(p) end
         if TrackerEnabled then AddTracker(p) end
+        if HitboxViewerEnabled then AddHitbox(p) end
     end)
 
     if p.Character then
         if ESPEnabled then AddESP(p) end
         if Names then AddName(p) end
         if TrackerEnabled then AddTracker(p) end
+        if HitboxViewerEnabled then AddHitbox(p) end
     end
 end
 
@@ -551,6 +604,7 @@ Players.PlayerRemoving:Connect(function(p)
     RemoveESP(p)
     RemoveName(p)
     RemoveTracker(p)
+    RemoveHitbox(p)
 end)
 
 --========================================
@@ -565,6 +619,7 @@ Button(KeyFrame,"UNLOCK HUB",130,function()
         UpdateESP()
         UpdateNames()
         UpdateTracker()
+        UpdateHitboxes()
         ApplySpeed()
     else
         Status.Text = "INCORRECT KEY!"
@@ -598,7 +653,6 @@ RunService.RenderStepped:Connect(function()
 
     if CurrentTime - LastFPSUpdate >= 1 then
         FPSLabel.Text = "FPS: "..FPSFrames
-
         FPSFrames = 0
         LastFPSUpdate = CurrentTime
     end
@@ -608,5 +662,4 @@ end)
 -- FOOTER
 --========================================
 
-Label(Main,"KIRILL HUB • V4.9",585,25)
-print("KIRILL HUB V4.9 LOADED") 
+Label(Main,"KIRILL HUB • V5.0",585,25)

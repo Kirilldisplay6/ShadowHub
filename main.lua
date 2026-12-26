@@ -1,5 +1,5 @@
 --========================================
---          KIRILL HUB V5.1
+--          KIRILL HUB V5.2
 --          KIRILL SCRIPTS
 --========================================
 
@@ -8,7 +8,7 @@ local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 
 local Player = Players.LocalPlayer
-local KEY = "joinggkirillscripts"
+local KEY = "kirilldisplay7"
 
 local Purple = Color3.fromRGB(160,90,255)
 local Dark = Color3.fromRGB(15,11,25)
@@ -65,71 +65,75 @@ local function Corner(obj,r)
 	c.Parent = obj
 end
 
-local function Stroke(obj,color)
+local function Stroke(obj,color,thickness)
 	local s = Instance.new("UIStroke")
 	s.Color = color or Purple
-	s.Thickness = 1.5
+	s.Thickness = thickness or 1.5
 	s.Parent = obj
 end
 
-local function Label(parent,text,y,height)
+local function Label(parent,text,y,height,size,color)
 	local l = Instance.new("TextLabel")
-	l.Size = UDim2.new(1,-20,0,height or 30)
-	l.Position = UDim2.fromOffset(10,y)
+	l.Size = UDim2.new(1,-24,0,height or 30)
+	l.Position = UDim2.fromOffset(12,y)
 	l.BackgroundTransparency = 1
 	l.Text = text
-	l.TextColor3 = Color3.new(1,1,1)
+	l.TextColor3 = color or Color3.new(1,1,1)
 	l.Font = Enum.Font.GothamBold
-	l.TextSize = 14
+	l.TextSize = size or 14
 	l.Parent = parent
 	return l
 end
 
-local function Button(parent,text,y,callback)
+local function Button(parent,text,y,callback,widthScale,height)
 	local b = Instance.new("TextButton")
-	b.Size = UDim2.new(0.88,0,0,38)
-	b.Position = UDim2.new(0.06,0,0,y)
+	local w = widthScale or 0.88
+	b.Size = UDim2.new(w,0,0,height or 38)
+	b.Position = UDim2.new((1 - w)/2,0,0,y)
 	b.BackgroundColor3 = Panel
 	b.Text = text
 	b.TextColor3 = Color3.new(1,1,1)
 	b.Font = Enum.Font.GothamBold
 	b.TextSize = 13
 	b.Parent = parent
-	Corner(b)
-	Stroke(b)
+	Corner(b,10)
+	Stroke(b,Purple,1.2)
 	b.MouseButton1Click:Connect(callback)
 	return b
 end
 
 --========================================
--- KEY WINDOW
+-- KEY WINDOW (AS ON SCREENSHOT)
 --========================================
 
 local KeyFrame = Instance.new("Frame")
-KeyFrame.Size = UDim2.fromOffset(310,220)
-KeyFrame.Position = UDim2.new(0.5,-155,0.5,-110)
+KeyFrame.Size = UDim2.fromOffset(380,235)
+KeyFrame.Position = UDim2.new(0.5,-190,0.5,-117)
 KeyFrame.BackgroundColor3 = Dark
 KeyFrame.Parent = Gui
 
-Corner(KeyFrame)
-Stroke(KeyFrame)
+Corner(KeyFrame,14)
+Stroke(KeyFrame,Purple,2)
 
-Label(KeyFrame,"KIRILL HUB",12,35)
-Label(KeyFrame,"KIRILL SCRIPTS • V5.1",48,25)
+Label(KeyFrame,"KIRILL HUB",16,30,15)
+Label(KeyFrame,"KIRILL SCRIPTS • V5.2",46,24,13,Color3.fromRGB(230,225,245))
 
 local KeyBox = Instance.new("TextBox")
-KeyBox.Size = UDim2.new(0.84,0,0,38)
-KeyBox.Position = UDim2.new(0.08,0,0,85)
+KeyBox.Size = UDim2.new(0.86,0,0,40)
+KeyBox.Position = UDim2.new(0.07,0,0,86)
 KeyBox.PlaceholderText = "Enter access key..."
 KeyBox.Text = ""
+KeyBox.ClearTextOnFocus = false
 KeyBox.BackgroundColor3 = Panel
-KeyBox.TextColor3 = Color3.new(1,1,1)
-KeyBox.Font = Enum.Font.Gotham
+KeyBox.TextColor3 = Color3.fromRGB(210,205,225)
+KeyBox.PlaceholderColor3 = Color3.fromRGB(165,160,185)
+KeyBox.Font = Enum.Font.GothamMedium
 KeyBox.TextSize = 14
 KeyBox.Parent = KeyFrame
-Corner(KeyBox)
+Corner(KeyBox,10)
+Stroke(KeyBox,Purple,1)
 
-local Status = Label(KeyFrame,"WAITING FOR KEY...",170,25)
+local Status = Label(KeyFrame,"WAITING FOR KEY...",188,24,12,Color3.fromRGB(220,215,235))
 
 --========================================
 -- MAIN WINDOW
@@ -149,7 +153,7 @@ local MainScale = Instance.new("UIScale")
 MainScale.Parent = Main
 
 Label(Main,"KIRILL HUB",38,35)
-Label(Main,"KIRILL SCRIPTS • V5.1",68,25)
+Label(Main,"KIRILL SCRIPTS • V5.2",68,25)
 
 --========================================
 -- THREE DOTS
@@ -672,7 +676,7 @@ end)
 -- KEY CHECK
 --========================================
 
-Button(KeyFrame,"UNLOCK HUB",130,function()
+Button(KeyFrame,"UNLOCK HUB",136,function()
 	if KeyBox.Text == KEY then
 		KeyFrame.Visible = false
 		Main.Visible = true
@@ -686,7 +690,7 @@ Button(KeyFrame,"UNLOCK HUB",130,function()
 		Status.Text = "INCORRECT KEY!"
 		Status.TextColor3 = Color3.fromRGB(255,70,90)
 	end
-end)
+end,0.86,38)
 
 --========================================
 -- UPDATE LOOP
@@ -723,5 +727,5 @@ end)
 -- FOOTER
 --========================================
 
-Label(Main,"KIRILL HUB • V5.1",585,25)
-print(" KIRILL HUB V5.1 LOADED")
+Label(Main,"KIRILL HUB • V5.2",585,25)
+print(" KIRILL HUB V5.2 LOADED")

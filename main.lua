@@ -8,7 +8,7 @@ local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 
 local Player = Players.LocalPlayer
-local KEY = "kirilldisplay7"
+local KEY = "joinggkirillscripts"
 
 local Purple = Color3.fromRGB(160,90,255)
 local Dark = Color3.fromRGB(15,11,25)
@@ -25,6 +25,7 @@ local NameObjects = {}
 local ESPObjects = {}
 local TrackerObjects = {}
 local HitboxObjects = {}
+local HitboxConnections = {}
 
 --========================================
 -- GUI
@@ -517,35 +518,71 @@ TrackerButton = Button(Main,"PLAYER TRACKER: OFF",280,function()
 end)
 
 --========================================
--- HITBOX VIEWER
+-- HITBOX VIEWER (FULL CHARACTER)
 --========================================
 
+local function DisconnectHitboxWatchers(p)
+	local conns = HitboxConnections[p]
+	if conns then
+		for _,conn in ipairs(conns) do
+			conn:Disconnect()
+		end
+		HitboxConnections[p] = nil
+	end
+end
+
 local function RemoveHitbox(p)
-	if HitboxObjects[p] then
-		HitboxObjects[p]:Destroy()
+	DisconnectHitboxWatchers(p)
+
+	local boxes = HitboxObjects[p]
+	if boxes then
+		for _,box in ipairs(boxes) do
+			if box and box.Parent then
+				box:Destroy()
+			end
+		end
 		HitboxObjects[p] = nil
 	end
+end
+
+local function AttachBoxToPart(boxes,part)
+	if not part:IsA("BasePart") then return end
+	if part.Name == "HumanoidRootPart" then return end
+
+	local box = Instance.new("SelectionBox")
+	box.Name = "KirillHitboxViewer"
+	box.Adornee = part
+	box.Color3 = Red
+	box.LineThickness = 0.03
+	box.SurfaceTransparency = 0.85
+	box.SurfaceColor3 = Red
+	box.Parent = Gui
+
+	table.insert(boxes,box)
 end
 
 local function AddHitbox(p)
 	if p == Player then return end
 
 	local char = p.Character
-	local root = char and char:FindFirstChild("HumanoidRootPart")
-
-	if not root then return end
+	if not char then return end
 
 	RemoveHitbox(p)
 
-	local box = Instance.new("SelectionBox")
-	box.Name = "KirillHitboxViewer"
-	box.Adornee = root
-	box.Color3 = Red
-	box.LineThickness = 0.04
-	box.SurfaceTransparency = 1
-	box.Parent = root
+	local boxes = {}
+	for _,desc in ipairs(char:GetDescendants()) do
+		AttachBoxToPart(boxes,desc)
+	end
+	HitboxObjects[p] = boxes
 
-	HitboxObjects[p] = box
+	local addedConn = char.DescendantAdded:Connect(function(desc)
+		if not HitboxViewerEnabled then return end
+		if desc:IsA("BasePart") then
+			AttachBoxToPart(boxes,desc)
+		end
+	end)
+
+	HitboxConnections[p] = {addedConn}
 end
 
 local function UpdateHitboxes()

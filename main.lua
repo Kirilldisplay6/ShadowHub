@@ -8,7 +8,7 @@ local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 
 local Player = Players.LocalPlayer
-local KEY = "joinggkirillscripts"
+local KEY = "kirilldisplay7"
 
 local Purple = Color3.fromRGB(160,90,255)
 local Dark = Color3.fromRGB(15,11,25)
@@ -36,45 +36,45 @@ Gui.ResetOnSpawn = false
 Gui.Parent = Player:WaitForChild("PlayerGui")
 
 local function Corner(obj,r)
-    local c = Instance.new("UICorner")
-    c.CornerRadius = UDim.new(0,r or 10)
-    c.Parent = obj
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0,r or 10)
+	c.Parent = obj
 end
 
 local function Stroke(obj,color)
-    local s = Instance.new("UIStroke")
-    s.Color = color or Purple
-    s.Thickness = 1.5
-    s.Parent = obj
+	local s = Instance.new("UIStroke")
+	s.Color = color or Purple
+	s.Thickness = 1.5
+	s.Parent = obj
 end
 
 local function Label(parent,text,y,height)
-    local l = Instance.new("TextLabel")
-    l.Size = UDim2.new(1,-20,0,height or 30)
-    l.Position = UDim2.fromOffset(10,y)
-    l.BackgroundTransparency = 1
-    l.Text = text
-    l.TextColor3 = Color3.new(1,1,1)
-    l.Font = Enum.Font.GothamBold
-    l.TextSize = 14
-    l.Parent = parent
-    return l
+	local l = Instance.new("TextLabel")
+	l.Size = UDim2.new(1,-20,0,height or 30)
+	l.Position = UDim2.fromOffset(10,y)
+	l.BackgroundTransparency = 1
+	l.Text = text
+	l.TextColor3 = Color3.new(1,1,1)
+	l.Font = Enum.Font.GothamBold
+	l.TextSize = 14
+	l.Parent = parent
+	return l
 end
 
 local function Button(parent,text,y,callback)
-    local b = Instance.new("TextButton")
-    b.Size = UDim2.new(0.88,0,0,38)
-    b.Position = UDim2.new(0.06,0,0,y)
-    b.BackgroundColor3 = Panel
-    b.Text = text
-    b.TextColor3 = Color3.new(1,1,1)
-    b.Font = Enum.Font.GothamBold
-    b.TextSize = 13
-    b.Parent = parent
-    Corner(b)
-    Stroke(b)
-    b.MouseButton1Click:Connect(callback)
-    return b
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.new(0.88,0,0,38)
+	b.Position = UDim2.new(0.06,0,0,y)
+	b.BackgroundColor3 = Panel
+	b.Text = text
+	b.TextColor3 = Color3.new(1,1,1)
+	b.Font = Enum.Font.GothamBold
+	b.TextSize = 13
+	b.Parent = parent
+	Corner(b)
+	Stroke(b)
+	b.MouseButton1Click:Connect(callback)
+	return b
 end
 
 --========================================
@@ -138,14 +138,14 @@ Dots.BackgroundTransparency = 1
 Dots.Parent = Main
 
 local function MakeDot(color,x)
-    local b = Instance.new("TextButton")
-    b.Size = UDim2.fromOffset(22,22)
-    b.Position = UDim2.fromOffset(x,3)
-    b.BackgroundColor3 = color
-    b.Text = ""
-    b.Parent = Dots
-    Corner(b,50)
-    return b
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.fromOffset(22,22)
+	b.Position = UDim2.fromOffset(x,3)
+	b.BackgroundColor3 = color
+	b.Text = ""
+	b.Parent = Dots
+	Corner(b,50)
+	return b
 end
 
 local GreenDot = MakeDot(Color3.fromRGB(0,220,80),0)
@@ -171,8 +171,8 @@ Corner(FloatButton)
 Stroke(FloatButton)
 
 FloatButton.MouseButton1Click:Connect(function()
-    Main.Visible = true
-    FloatButton.Visible = false
+	Main.Visible = true
+	FloatButton.Visible = false
 end)
 
 --========================================
@@ -182,13 +182,13 @@ end)
 local Small = false
 
 GreenDot.MouseButton1Click:Connect(function()
-    Small = not Small
-    MainScale.Scale = Small and 0.75 or 1
+	Small = not Small
+	MainScale.Scale = Small and 0.75 or 1
 end)
 
 YellowDot.MouseButton1Click:Connect(function()
-    Main.Visible = false
-    FloatButton.Visible = true
+	Main.Visible = false
+	FloatButton.Visible = true
 end)
 
 local Confirm = Instance.new("Frame")
@@ -223,15 +223,15 @@ No.Parent = Confirm
 Corner(No)
 
 RedDot.MouseButton1Click:Connect(function()
-    Confirm.Visible = true
+	Confirm.Visible = true
 end)
 
 No.MouseButton1Click:Connect(function()
-    Confirm.Visible = false
+	Confirm.Visible = false
 end)
 
 Yes.MouseButton1Click:Connect(function()
-    Gui:Destroy()
+	Gui:Destroy()
 end)
 
 --========================================
@@ -263,56 +263,56 @@ Corner(Knob)
 local Dragging = false
 
 local function ApplySpeed()
-    local character = Player.Character
-    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local character = Player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 
-    if humanoid then
-        humanoid.WalkSpeed = Speed
-    end
+	if humanoid then
+		humanoid.WalkSpeed = Speed
+	end
 end
 
 local function SetSpeed(x)
-    local percent = math.clamp(
-        (x-Bar.AbsolutePosition.X)/Bar.AbsoluteSize.X,
-        0,1
-    )
+	local percent = math.clamp(
+		(x-Bar.AbsolutePosition.X)/Bar.AbsoluteSize.X,
+		0,1
+	)
 
-    Speed = math.clamp(math.floor(percent*200+0.5),1,200)
+	Speed = math.clamp(math.floor(percent*200+0.5),1,200)
 
-    Fill.Size = UDim2.new(percent,0,1,0)
-    Knob.Position = UDim2.new(percent,-9,0.5,-9)
+	Fill.Size = UDim2.new(percent,0,1,0)
+	Knob.Position = UDim2.new(percent,-9,0.5,-9)
 
-    SpeedLabel.Text = "WALKSPEED: "..Speed
-    ApplySpeed()
+	SpeedLabel.Text = "WALKSPEED: "..Speed
+	ApplySpeed()
 end
 
 Bar.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1
-    or input.UserInputType == Enum.UserInputType.Touch then
-        Dragging = true
-        SetSpeed(input.Position.X)
-    end
+	if input.UserInputType == Enum.UserInputType.MouseButton1
+		or input.UserInputType == Enum.UserInputType.Touch then
+		Dragging = true
+		SetSpeed(input.Position.X)
+	end
 end)
 
 UIS.InputChanged:Connect(function(input)
-    if Dragging and (
-        input.UserInputType == Enum.UserInputType.MouseMovement
-        or input.UserInputType == Enum.UserInputType.Touch
-    ) then
-        SetSpeed(input.Position.X)
-    end
+	if Dragging and (
+		input.UserInputType == Enum.UserInputType.MouseMovement
+		or input.UserInputType == Enum.UserInputType.Touch
+		) then
+		SetSpeed(input.Position.X)
+	end
 end)
 
 UIS.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1
-    or input.UserInputType == Enum.UserInputType.Touch then
-        Dragging = false
-    end
+	if input.UserInputType == Enum.UserInputType.MouseButton1
+		or input.UserInputType == Enum.UserInputType.Touch then
+		Dragging = false
+	end
 end)
 
 Player.CharacterAdded:Connect(function()
-    task.wait(0.5)
-    ApplySpeed()
+	task.wait(0.5)
+	ApplySpeed()
 end)
 
 --========================================
@@ -320,60 +320,60 @@ end)
 --========================================
 
 local function RemoveName(p)
-    if NameObjects[p] then
-        NameObjects[p]:Destroy()
-        NameObjects[p] = nil
-    end
+	if NameObjects[p] then
+		NameObjects[p]:Destroy()
+		NameObjects[p] = nil
+	end
 end
 
 local function AddName(p)
-    if p == Player then return end
+	if p == Player then return end
 
-    local char = p.Character
-    local head = char and char:FindFirstChild("Head")
+	local char = p.Character
+	local head = char and char:FindFirstChild("Head")
 
-    if not head then return end
+	if not head then return end
 
-    RemoveName(p)
+	RemoveName(p)
 
-    local billboard = Instance.new("BillboardGui")
-    billboard.Name = "KirillNickname"
-    billboard.Adornee = head
-    billboard.Size = UDim2.fromOffset(220,40)
-    billboard.StudsOffset = Vector3.new(0,3,0)
-    billboard.AlwaysOnTop = false
-    billboard.MaxDistance = 500
+	local billboard = Instance.new("BillboardGui")
+	billboard.Name = "KirillNickname"
+	billboard.Adornee = head
+	billboard.Size = UDim2.fromOffset(220,40)
+	billboard.StudsOffset = Vector3.new(0,3,0)
+	billboard.AlwaysOnTop = false
+	billboard.MaxDistance = 500
 
-    local text = Instance.new("TextLabel")
-    text.Size = UDim2.fromScale(1,1)
-    text.BackgroundTransparency = 1
-    text.Text = p.DisplayName.." (@"..p.Name..")"
-    text.TextColor3 = Color3.new(1,1,1)
-    text.TextStrokeTransparency = 0
-    text.Font = Enum.Font.GothamBold
-    text.TextSize = 14
-    text.Parent = billboard
+	local text = Instance.new("TextLabel")
+	text.Size = UDim2.fromScale(1,1)
+	text.BackgroundTransparency = 1
+	text.Text = p.DisplayName.." (@"..p.Name..")"
+	text.TextColor3 = Color3.new(1,1,1)
+	text.TextStrokeTransparency = 0
+	text.Font = Enum.Font.GothamBold
+	text.TextSize = 14
+	text.Parent = billboard
 
-    billboard.Parent = head
-    NameObjects[p] = billboard
+	billboard.Parent = head
+	NameObjects[p] = billboard
 end
 
 local function UpdateNames()
-    for _,p in ipairs(Players:GetPlayers()) do
-        if Names then
-            AddName(p)
-        else
-            RemoveName(p)
-        end
-    end
+	for _,p in ipairs(Players:GetPlayers()) do
+		if Names then
+			AddName(p)
+		else
+			RemoveName(p)
+		end
+	end
 end
 
 local NameButton
 
 NameButton = Button(Main,"SHOW NICKNAMES: OFF",180,function()
-    Names = not Names
-    NameButton.Text = Names and "SHOW NICKNAMES: ON" or "SHOW NICKNAMES: OFF"
-    UpdateNames()
+	Names = not Names
+	NameButton.Text = Names and "SHOW NICKNAMES: ON" or "SHOW NICKNAMES: OFF"
+	UpdateNames()
 end)
 
 --========================================
@@ -381,49 +381,49 @@ end)
 --========================================
 
 local function RemoveESP(p)
-    if ESPObjects[p] then
-        ESPObjects[p]:Destroy()
-        ESPObjects[p] = nil
-    end
+	if ESPObjects[p] then
+		ESPObjects[p]:Destroy()
+		ESPObjects[p] = nil
+	end
 end
 
 local function AddESP(p)
-    if p == Player then return end
+	if p == Player then return end
 
-    local char = p.Character
-    if not char then return end
+	local char = p.Character
+	if not char then return end
 
-    RemoveESP(p)
+	RemoveESP(p)
 
-    local highlight = Instance.new("Highlight")
-    highlight.Name = "KirillRedESP"
-    highlight.Adornee = char
-    highlight.FillColor = Red
-    highlight.FillTransparency = 0.65
-    highlight.OutlineColor = Red
-    highlight.OutlineTransparency = 0
-    highlight.DepthMode = Enum.HighlightDepthMode.Occluded
-    highlight.Parent = char
+	local highlight = Instance.new("Highlight")
+	highlight.Name = "KirillRedESP"
+	highlight.Adornee = char
+	highlight.FillColor = Red
+	highlight.FillTransparency = 0.65
+	highlight.OutlineColor = Red
+	highlight.OutlineTransparency = 0
+	highlight.DepthMode = Enum.HighlightDepthMode.Occluded
+	highlight.Parent = char
 
-    ESPObjects[p] = highlight
+	ESPObjects[p] = highlight
 end
 
 local function UpdateESP()
-    for _,p in ipairs(Players:GetPlayers()) do
-        if ESPEnabled then
-            AddESP(p)
-        else
-            RemoveESP(p)
-        end
-    end
+	for _,p in ipairs(Players:GetPlayers()) do
+		if ESPEnabled then
+			AddESP(p)
+		else
+			RemoveESP(p)
+		end
+	end
 end
 
 local ESPButton
 
 ESPButton = Button(Main,"RED ESP: OFF",230,function()
-    ESPEnabled = not ESPEnabled
-    ESPButton.Text = ESPEnabled and "RED ESP: ON" or "RED ESP: OFF"
-    UpdateESP()
+	ESPEnabled = not ESPEnabled
+	ESPButton.Text = ESPEnabled and "RED ESP: ON" or "RED ESP: OFF"
+	UpdateESP()
 end)
 
 --========================================
@@ -431,89 +431,89 @@ end)
 --========================================
 
 local function RemoveTracker(p)
-    if TrackerObjects[p] then
-        TrackerObjects[p]:Destroy()
-        TrackerObjects[p] = nil
-    end
+	if TrackerObjects[p] then
+		TrackerObjects[p]:Destroy()
+		TrackerObjects[p] = nil
+	end
 end
 
 local function AddTracker(p)
-    if p == Player then return end
+	if p == Player then return end
 
-    local char = p.Character
-    local head = char and char:FindFirstChild("Head")
+	local char = p.Character
+	local head = char and char:FindFirstChild("Head")
 
-    if not head then return end
+	if not head then return end
 
-    RemoveTracker(p)
+	RemoveTracker(p)
 
-    local billboard = Instance.new("BillboardGui")
-    billboard.Name = "KirillDistanceTracker"
-    billboard.Adornee = head
-    billboard.Size = UDim2.fromOffset(170,35)
-    billboard.StudsOffset = Vector3.new(0,1.5,0)
-    billboard.AlwaysOnTop = false
-    billboard.MaxDistance = 1000
+	local billboard = Instance.new("BillboardGui")
+	billboard.Name = "KirillDistanceTracker"
+	billboard.Adornee = head
+	billboard.Size = UDim2.fromOffset(170,35)
+	billboard.StudsOffset = Vector3.new(0,1.5,0)
+	billboard.AlwaysOnTop = false
+	billboard.MaxDistance = 1000
 
-    local text = Instance.new("TextLabel")
-    text.Name = "Distance"
-    text.Size = UDim2.fromScale(1,1)
-    text.BackgroundTransparency = 1
-    text.Text = "0 studs"
-    text.TextColor3 = Color3.fromRGB(255,80,80)
-    text.TextStrokeTransparency = 0
-    text.Font = Enum.Font.GothamBold
-    text.TextSize = 15
-    text.Parent = billboard
+	local text = Instance.new("TextLabel")
+	text.Name = "Distance"
+	text.Size = UDim2.fromScale(1,1)
+	text.BackgroundTransparency = 1
+	text.Text = "0 studs"
+	text.TextColor3 = Color3.fromRGB(255,80,80)
+	text.TextStrokeTransparency = 0
+	text.Font = Enum.Font.GothamBold
+	text.TextSize = 15
+	text.Parent = billboard
 
-    billboard.Parent = head
-    TrackerObjects[p] = billboard
+	billboard.Parent = head
+	TrackerObjects[p] = billboard
 end
 
 local function UpdateTracker()
-    local myChar = Player.Character
-    local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+	local myChar = Player.Character
+	local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
 
-    for _,p in ipairs(Players:GetPlayers()) do
-        if p ~= Player then
-            local char = p.Character
-            local root = char and char:FindFirstChild("HumanoidRootPart")
+	for _,p in ipairs(Players:GetPlayers()) do
+		if p ~= Player then
+			local char = p.Character
+			local root = char and char:FindFirstChild("HumanoidRootPart")
 
-            if TrackerEnabled and myRoot and root then
-                if not TrackerObjects[p] then
-                    AddTracker(p)
-                end
+			if TrackerEnabled and myRoot and root then
+				if not TrackerObjects[p] then
+					AddTracker(p)
+				end
 
-                local billboard = TrackerObjects[p]
-                local text = billboard and billboard:FindFirstChild("Distance")
+				local billboard = TrackerObjects[p]
+				local text = billboard and billboard:FindFirstChild("Distance")
 
-                if text then
-                    local distance = (myRoot.Position-root.Position).Magnitude
-                    text.Text = math.floor(distance).." studs"
-                end
-            else
-                RemoveTracker(p)
-            end
-        end
-    end
+				if text then
+					local distance = (myRoot.Position-root.Position).Magnitude
+					text.Text = math.floor(distance).." studs"
+				end
+			else
+				RemoveTracker(p)
+			end
+		end
+	end
 end
 
 local TrackerButton
 
 TrackerButton = Button(Main,"PLAYER TRACKER: OFF",280,function()
-    TrackerEnabled = not TrackerEnabled
+	TrackerEnabled = not TrackerEnabled
 
-    TrackerButton.Text = TrackerEnabled
-        and "PLAYER TRACKER: ON"
-        or "PLAYER TRACKER: OFF"
+	TrackerButton.Text = TrackerEnabled
+		and "PLAYER TRACKER: ON"
+		or "PLAYER TRACKER: OFF"
 
-    if not TrackerEnabled then
-        for p in pairs(TrackerObjects) do
-            RemoveTracker(p)
-        end
-    else
-        UpdateTracker()
-    end
+	if not TrackerEnabled then
+		for p in pairs(TrackerObjects) do
+			RemoveTracker(p)
+		end
+	else
+		UpdateTracker()
+	end
 end)
 
 --========================================
@@ -521,53 +521,53 @@ end)
 --========================================
 
 local function RemoveHitbox(p)
-    if HitboxObjects[p] then
-        HitboxObjects[p]:Destroy()
-        HitboxObjects[p] = nil
-    end
+	if HitboxObjects[p] then
+		HitboxObjects[p]:Destroy()
+		HitboxObjects[p] = nil
+	end
 end
 
 local function AddHitbox(p)
-    if p == Player then return end
+	if p == Player then return end
 
-    local char = p.Character
-    local root = char and char:FindFirstChild("HumanoidRootPart")
+	local char = p.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
 
-    if not root then return end
+	if not root then return end
 
-    RemoveHitbox(p)
+	RemoveHitbox(p)
 
-    local box = Instance.new("SelectionBox")
-    box.Name = "KirillHitboxViewer"
-    box.Adornee = root
-    box.Color3 = Red
-    box.LineThickness = 0.04
-    box.SurfaceTransparency = 1
-    box.Parent = root
+	local box = Instance.new("SelectionBox")
+	box.Name = "KirillHitboxViewer"
+	box.Adornee = root
+	box.Color3 = Red
+	box.LineThickness = 0.04
+	box.SurfaceTransparency = 1
+	box.Parent = root
 
-    HitboxObjects[p] = box
+	HitboxObjects[p] = box
 end
 
 local function UpdateHitboxes()
-    for _,p in ipairs(Players:GetPlayers()) do
-        if HitboxViewerEnabled then
-            AddHitbox(p)
-        else
-            RemoveHitbox(p)
-        end
-    end
+	for _,p in ipairs(Players:GetPlayers()) do
+		if HitboxViewerEnabled then
+			AddHitbox(p)
+		else
+			RemoveHitbox(p)
+		end
+	end
 end
 
 local HitboxButton
 
 HitboxButton = Button(Main,"HITBOX VIEWER: OFF",330,function()
-    HitboxViewerEnabled = not HitboxViewerEnabled
+	HitboxViewerEnabled = not HitboxViewerEnabled
 
-    HitboxButton.Text = HitboxViewerEnabled
-        and "HITBOX VIEWER: ON"
-        or "HITBOX VIEWER: OFF"
+	HitboxButton.Text = HitboxViewerEnabled
+		and "HITBOX VIEWER: ON"
+		or "HITBOX VIEWER: OFF"
 
-    UpdateHitboxes()
+	UpdateHitboxes()
 end)
 
 --========================================
@@ -575,36 +575,36 @@ end)
 --========================================
 
 local function SetupPlayer(p)
-    if p == Player then return end
+	if p == Player then return end
 
-    p.CharacterAdded:Connect(function()
-        task.wait(1)
+	p.CharacterAdded:Connect(function()
+		task.wait(1)
 
-        if ESPEnabled then AddESP(p) end
-        if Names then AddName(p) end
-        if TrackerEnabled then AddTracker(p) end
-        if HitboxViewerEnabled then AddHitbox(p) end
-    end)
+		if ESPEnabled then AddESP(p) end
+		if Names then AddName(p) end
+		if TrackerEnabled then AddTracker(p) end
+		if HitboxViewerEnabled then AddHitbox(p) end
+	end)
 
-    if p.Character then
-        if ESPEnabled then AddESP(p) end
-        if Names then AddName(p) end
-        if TrackerEnabled then AddTracker(p) end
-        if HitboxViewerEnabled then AddHitbox(p) end
-    end
+	if p.Character then
+		if ESPEnabled then AddESP(p) end
+		if Names then AddName(p) end
+		if TrackerEnabled then AddTracker(p) end
+		if HitboxViewerEnabled then AddHitbox(p) end
+	end
 end
 
 for _,p in ipairs(Players:GetPlayers()) do
-    SetupPlayer(p)
+	SetupPlayer(p)
 end
 
 Players.PlayerAdded:Connect(SetupPlayer)
 
 Players.PlayerRemoving:Connect(function(p)
-    RemoveESP(p)
-    RemoveName(p)
-    RemoveTracker(p)
-    RemoveHitbox(p)
+	RemoveESP(p)
+	RemoveName(p)
+	RemoveTracker(p)
+	RemoveHitbox(p)
 end)
 
 --========================================
@@ -612,19 +612,19 @@ end)
 --========================================
 
 Button(KeyFrame,"UNLOCK HUB",130,function()
-    if KeyBox.Text == KEY then
-        KeyFrame.Visible = false
-        Main.Visible = true
+	if KeyBox.Text == KEY then
+		KeyFrame.Visible = false
+		Main.Visible = true
 
-        UpdateESP()
-        UpdateNames()
-        UpdateTracker()
-        UpdateHitboxes()
-        ApplySpeed()
-    else
-        Status.Text = "INCORRECT KEY!"
-        Status.TextColor3 = Color3.fromRGB(255,70,90)
-    end
+		UpdateESP()
+		UpdateNames()
+		UpdateTracker()
+		UpdateHitboxes()
+		ApplySpeed()
+	else
+		Status.Text = "INCORRECT KEY!"
+		Status.TextColor3 = Color3.fromRGB(255,70,90)
+	end
 end)
 
 --========================================
@@ -632,9 +632,9 @@ end)
 --========================================
 
 RunService.Heartbeat:Connect(function()
-    if TrackerEnabled then
-        UpdateTracker()
-    end
+	if TrackerEnabled then
+		UpdateTracker()
+	end
 end)
 
 --========================================
@@ -644,18 +644,18 @@ end)
 local FPSLabel = Label(Main,"FPS: 0",550,25)
 
 local FPSFrames = 0
-local LastFPSUpdate = tick()
+local LastFPSUpdate = os.clock()
 
 RunService.RenderStepped:Connect(function()
-    FPSFrames = FPSFrames + 1
+	FPSFrames = FPSFrames + 1
 
-    local CurrentTime = tick()
+	local CurrentTime = os.clock()
 
-    if CurrentTime - LastFPSUpdate >= 1 then
-        FPSLabel.Text = "FPS: "..FPSFrames
-        FPSFrames = 0
-        LastFPSUpdate = CurrentTime
-    end
+	if CurrentTime - LastFPSUpdate >= 1 then
+		FPSLabel.Text = "FPS: "..FPSFrames
+		FPSFrames = 0
+		LastFPSUpdate = CurrentTime
+	end
 end)
 
 --========================================
@@ -663,3 +663,4 @@ end)
 --========================================
 
 Label(Main,"KIRILL HUB • V5.0",585,25)
+print(" KIRILL HUB V5.0 LOADED")

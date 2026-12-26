@@ -1,5 +1,5 @@
 --========================================
---          KIRILL HUB V5.0
+--          KIRILL HUB V5.1
 --          KIRILL SCRIPTS
 --========================================
 
@@ -26,6 +26,29 @@ local ESPObjects = {}
 local TrackerObjects = {}
 local HitboxObjects = {}
 local HitboxConnections = {}
+
+local BodyPartNames = {
+	Head = true,
+	Torso = true,
+	UpperTorso = true,
+	LowerTorso = true,
+	["Left Arm"] = true,
+	["Right Arm"] = true,
+	["Left Leg"] = true,
+	["Right Leg"] = true,
+	LeftUpperArm = true,
+	LeftLowerArm = true,
+	LeftHand = true,
+	RightUpperArm = true,
+	RightLowerArm = true,
+	RightHand = true,
+	LeftUpperLeg = true,
+	LeftLowerLeg = true,
+	LeftFoot = true,
+	RightUpperLeg = true,
+	RightLowerLeg = true,
+	RightFoot = true,
+}
 
 --========================================
 -- GUI
@@ -92,7 +115,7 @@ Corner(KeyFrame)
 Stroke(KeyFrame)
 
 Label(KeyFrame,"KIRILL HUB",12,35)
-Label(KeyFrame,"KIRILL SCRIPTS • V5.0",48,25)
+Label(KeyFrame,"KIRILL SCRIPTS • V5.1",48,25)
 
 local KeyBox = Instance.new("TextBox")
 KeyBox.Size = UDim2.new(0.84,0,0,38)
@@ -126,7 +149,7 @@ local MainScale = Instance.new("UIScale")
 MainScale.Parent = Main
 
 Label(Main,"KIRILL HUB",38,35)
-Label(Main,"KIRILL SCRIPTS • V5.0",68,25)
+Label(Main,"KIRILL SCRIPTS • V5.1",68,25)
 
 --========================================
 -- THREE DOTS
@@ -518,7 +541,7 @@ TrackerButton = Button(Main,"PLAYER TRACKER: OFF",280,function()
 end)
 
 --========================================
--- HITBOX VIEWER (FULL CHARACTER)
+-- HITBOX VIEWER (HEAD, TORSO, ARMS, LEGS)
 --========================================
 
 local function DisconnectHitboxWatchers(p)
@@ -547,7 +570,8 @@ end
 
 local function AttachBoxToPart(boxes,part)
 	if not part:IsA("BasePart") then return end
-	if part.Name == "HumanoidRootPart" then return end
+	if not BodyPartNames[part.Name] then return end
+	if part:FindFirstAncestorOfClass("Accessory") then return end
 
 	local box = Instance.new("SelectionBox")
 	box.Name = "KirillHitboxViewer"
@@ -699,5 +723,5 @@ end)
 -- FOOTER
 --========================================
 
-Label(Main,"KIRILL HUB • V5.0",585,25)
-print(" KIRILL HUB V5.0 LOADED")
+Label(Main,"KIRILL HUB • V5.1",585,25)
+print(" KIRILL HUB V5.1 LOADED")

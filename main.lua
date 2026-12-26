@@ -1,6 +1,5 @@
-
 --========================================
---          KIRILL HUB V4.5
+--          KIRILL HUB V4.6
 --          KIRILL SCRIPTS
 --========================================
 
@@ -19,6 +18,7 @@ local Red = Color3.fromRGB(255,0,0)
 local ESPEnabled = false
 local Names = false
 local TrackerEnabled = false
+local Speed = 16
 
 local NameObjects = {}
 local ESPObjects = {}
@@ -69,10 +69,8 @@ local function Button(parent,text,y,callback)
     b.Font = Enum.Font.GothamBold
     b.TextSize = 13
     b.Parent = parent
-
     Corner(b)
     Stroke(b)
-
     b.MouseButton1Click:Connect(callback)
     return b
 end
@@ -91,7 +89,7 @@ Corner(KeyFrame)
 Stroke(KeyFrame)
 
 Label(KeyFrame,"KIRILL HUB",12,35)
-Label(KeyFrame,"KIRILL SCRIPTS • V4.5",48,25)
+Label(KeyFrame,"KIRILL SCRIPTS • V4.6",48,25)
 
 local KeyBox = Instance.new("TextBox")
 KeyBox.Size = UDim2.new(0.84,0,0,38)
@@ -103,7 +101,6 @@ KeyBox.TextColor3 = Color3.new(1,1,1)
 KeyBox.Font = Enum.Font.Gotham
 KeyBox.TextSize = 14
 KeyBox.Parent = KeyFrame
-
 Corner(KeyBox)
 
 local Status = Label(KeyFrame,"WAITING FOR KEY...",170,25)
@@ -113,8 +110,8 @@ local Status = Label(KeyFrame,"WAITING FOR KEY...",170,25)
 --========================================
 
 local Main = Instance.new("Frame")
-Main.Size = UDim2.fromOffset(310,540)
-Main.Position = UDim2.new(0.5,-155,0.5,-270)
+Main.Size = UDim2.fromOffset(310,570)
+Main.Position = UDim2.new(0.5,-155,0.5,-285)
 Main.BackgroundColor3 = Dark
 Main.Visible = false
 Main.Parent = Gui
@@ -126,7 +123,7 @@ local MainScale = Instance.new("UIScale")
 MainScale.Parent = Main
 
 Label(Main,"KIRILL HUB",38,35)
-Label(Main,"KIRILL SCRIPTS • V4.5",68,25)
+Label(Main,"KIRILL SCRIPTS • V4.6",68,25)
 
 --========================================
 -- THREE DOTS
@@ -236,6 +233,90 @@ Yes.MouseButton1Click:Connect(function()
 end)
 
 --========================================
+-- WALKSPEED SLIDER
+--========================================
+
+local SpeedLabel = Label(Main,"WALKSPEED: 16",110,25)
+
+local Bar = Instance.new("Frame")
+Bar.Size = UDim2.new(0.84,0,0,10)
+Bar.Position = UDim2.new(0.08,0,0,145)
+Bar.BackgroundColor3 = Panel
+Bar.Parent = Main
+Corner(Bar)
+
+local Fill = Instance.new("Frame")
+Fill.Size = UDim2.new(16/200,0,1,0)
+Fill.BackgroundColor3 = Purple
+Fill.Parent = Bar
+Corner(Fill)
+
+local Knob = Instance.new("Frame")
+Knob.Size = UDim2.fromOffset(18,18)
+Knob.Position = UDim2.new(16/200,-9,0.5,-9)
+Knob.BackgroundColor3 = Color3.new(1,1,1)
+Knob.Parent = Bar
+Corner(Knob)
+
+local Dragging = false
+
+local function ApplySpeed()
+    local character = Player.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+
+    if humanoid then
+        humanoid.WalkSpeed = Speed
+    end
+end
+
+local function SetSpeed(x)
+    local percent = math.clamp(
+        (x-Bar.AbsolutePosition.X)/Bar.AbsoluteSize.X,
+        0,1
+    )
+
+    Speed = math.clamp(
+        math.floor(percent*200+0.5),1,200
+    )
+
+    Fill.Size = UDim2.new(percent,0,1,0)
+    Knob.Position = UDim2.new(percent,-9,0.5,-9)
+
+    SpeedLabel.Text = "WALKSPEED: "..Speed
+
+    ApplySpeed()
+end
+
+Bar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        Dragging = true
+        SetSpeed(input.Position.X)
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if Dragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
+        SetSpeed(input.Position.X)
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        Dragging = false
+    end
+end)
+
+Player.CharacterAdded:Connect(function()
+    task.wait(0.5)
+    ApplySpeed()
+end)
+
+--========================================
 -- NICKNAMES
 --========================================
 
@@ -292,11 +373,7 @@ local NameButton
 
 NameButton = Button(Main,"SHOW NICKNAMES: OFF",180,function()
     Names = not Names
-
-    NameButton.Text = Names
-        and "SHOW NICKNAMES: ON"
-        or "SHOW NICKNAMES: OFF"
-
+    NameButton.Text = Names and "SHOW NICKNAMES: ON" or "SHOW NICKNAMES: OFF"
     UpdateNames()
 end)
 
@@ -346,11 +423,7 @@ local ESPButton
 
 ESPButton = Button(Main,"RED ESP: OFF",230,function()
     ESPEnabled = not ESPEnabled
-
-    ESPButton.Text = ESPEnabled
-        and "RED ESP: ON"
-        or "RED ESP: OFF"
-
+    ESPButton.Text = ESPEnabled and "RED ESP: ON" or "RED ESP: OFF"
     UpdateESP()
 end)
 
@@ -369,17 +442,20 @@ local function AddTracker(p)
     if p == Player then return end
 
     local char = p.Character
-    local root = char and char:FindFirstChild("HumanoidRootPart")
+    local head = char and char:FindFirstChild("Head")
 
-    if not root then return end
+    if not head then return end
 
     RemoveTracker(p)
 
     local billboard = Instance.new("BillboardGui")
     billboard.Name = "KirillDistanceTracker"
-    billboard.Adornee = root
+    billboard.Adornee = head
     billboard.Size = UDim2.fromOffset(170,35)
-    billboard.StudsOffset = Vector3.new(0,2,0)
+
+    -- Немного выше головы
+    billboard.StudsOffset = Vector3.new(0,1.5,0)
+
     billboard.AlwaysOnTop = false
     billboard.MaxDistance = 1000
 
@@ -394,7 +470,7 @@ local function AddTracker(p)
     text.TextSize = 15
     text.Parent = billboard
 
-    billboard.Parent = root
+    billboard.Parent = head
     TrackerObjects[p] = billboard
 end
 
@@ -417,7 +493,7 @@ local function UpdateTracker()
 
                 if text then
                     local distance =
-                        (myRoot.Position - root.Position).Magnitude
+                        (myRoot.Position-root.Position).Magnitude
 
                     text.Text = math.floor(distance).." studs"
                 end
@@ -437,12 +513,12 @@ TrackerButton = Button(Main,"PLAYER TRACKER: OFF",280,function()
         and "PLAYER TRACKER: ON"
         or "PLAYER TRACKER: OFF"
 
-    if TrackerEnabled then
-        UpdateTracker()
-    else
+    if not TrackerEnabled then
         for p in pairs(TrackerObjects) do
             RemoveTracker(p)
         end
+    else
+        UpdateTracker()
     end
 end)
 
@@ -456,17 +532,9 @@ local function SetupPlayer(p)
     p.CharacterAdded:Connect(function()
         task.wait(1)
 
-        if ESPEnabled then
-            AddESP(p)
-        end
-
-        if Names then
-            AddName(p)
-        end
-
-        if TrackerEnabled then
-            AddTracker(p)
-        end
+        if ESPEnabled then AddESP(p) end
+        if Names then AddName(p) end
+        if TrackerEnabled then AddTracker(p) end
     end)
 
     if p.Character then
@@ -500,6 +568,7 @@ Button(KeyFrame,"UNLOCK HUB",130,function()
         UpdateESP()
         UpdateNames()
         UpdateTracker()
+        ApplySpeed()
     else
         Status.Text = "INCORRECT KEY!"
         Status.TextColor3 = Color3.fromRGB(255,70,90)
@@ -520,5 +589,5 @@ end)
 -- FOOTER
 --========================================
 
-Label(Main,"KIRILL HUB • V4.5",475,25)
-print("KIRILL HUB V4.5 LOADED") 
+Label(Main,"KIRILL HUB • V4.6",510,25)
+print("KIRILL HUB V4.6 LOADED") 

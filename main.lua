@@ -1,9 +1,9 @@
 --========================================
---          KIRILL HUB V6.6
+--          KIRILL HUB V6.7
 --          KIRILL SCRIPTS
 --========================================
 
-local VERSION = "V6.6"
+local VERSION = "V6.7"
 local KEY = "kirilldisplay7"
 
 local Players = game:GetService("Players")
@@ -74,7 +74,6 @@ Gui.Name = "KirillHub"
 Gui.ResetOnSpawn = false
 Gui.IgnoreGuiInset = false
 Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-Gui.DisplayOrder = 999
 Gui.Parent = PlayerGui
 
 local function Corner(obj,r)
@@ -100,7 +99,7 @@ local function Label(parent,text,x,y,w,h,size,color,align)
 	l.Font = Enum.Font.GothamBold
 	l.TextSize = size or 13
 	l.TextXAlignment = align or Enum.TextXAlignment.Center
-	l.ZIndex = (parent.ZIndex or 1) + 2
+	l.ZIndex = 2
 	l.Parent = parent
 	return l
 end
@@ -115,8 +114,7 @@ local function Button(parent,text,x,y,w,h,callback)
 	b.Font = Enum.Font.GothamBold
 	b.TextSize = 12
 	b.AutoButtonColor = true
-	b.Active = true
-	b.ZIndex = (parent.ZIndex or 1) + 3
+	b.ZIndex = 3
 	b.Parent = parent
 	Corner(b,9)
 	Stroke(b,Purple,1.2)
@@ -132,9 +130,9 @@ local KeyFrame = Instance.new("Frame")
 KeyFrame.Size = UDim2.fromOffset(440,185)
 KeyFrame.Position = UDim2.new(0.5,-220,0.5,-92)
 KeyFrame.BackgroundColor3 = Dark
+KeyFrame.BorderSizePixel = 0
 KeyFrame.Active = true
-KeyFrame.ClipsDescendants = false
-KeyFrame.ZIndex = 5
+KeyFrame.ZIndex = 1
 KeyFrame.Parent = Gui
 
 Corner(KeyFrame,14)
@@ -158,8 +156,7 @@ KeyBox.TextColor3 = Color3.fromRGB(220,215,235)
 KeyBox.PlaceholderColor3 = Color3.fromRGB(165,160,185)
 KeyBox.Font = Enum.Font.GothamMedium
 KeyBox.TextSize = 13
-KeyBox.Active = true
-KeyBox.ZIndex = 8
+KeyBox.ZIndex = 3
 KeyBox.Parent = KeyFrame
 Corner(KeyBox,9)
 Stroke(KeyBox,Purple,1)
@@ -174,10 +171,10 @@ local Main = Instance.new("Frame")
 Main.Size = UDim2.fromOffset(620,275)
 Main.Position = UDim2.new(0.5,-310,0.5,-137)
 Main.BackgroundColor3 = Dark
+Main.BorderSizePixel = 0
 Main.Visible = false
 Main.Active = true
-Main.ClipsDescendants = false
-Main.ZIndex = 5
+Main.ZIndex = 1
 Main.Parent = Gui
 
 Corner(Main,16)
@@ -225,7 +222,6 @@ local Dots = Instance.new("Frame")
 Dots.Size = UDim2.fromOffset(100,28)
 Dots.Position = UDim2.new(1,-112,0,10)
 Dots.BackgroundTransparency = 1
-Dots.ZIndex = 7
 Dots.Parent = Main
 
 local function MakeDot(color,x)
@@ -234,8 +230,7 @@ local function MakeDot(color,x)
 	b.Position = UDim2.fromOffset(x,3)
 	b.BackgroundColor3 = color
 	b.Text = ""
-	b.Active = true
-	b.ZIndex = 8
+	b.ZIndex = 3
 	b.Parent = Dots
 	Corner(b,50)
 	return b
@@ -258,8 +253,7 @@ FloatButton.TextColor3 = Color3.new(1,1,1)
 FloatButton.Font = Enum.Font.GothamBold
 FloatButton.TextSize = 13
 FloatButton.Visible = false
-FloatButton.Active = true
-FloatButton.ZIndex = 12
+FloatButton.ZIndex = 4
 FloatButton.Parent = Gui
 
 Corner(FloatButton)
@@ -293,7 +287,7 @@ Confirm.Position = UDim2.new(0.5,-140,0.5,-72)
 Confirm.BackgroundColor3 = Dark
 Confirm.Visible = false
 Confirm.Active = true
-Confirm.ZIndex = 20
+Confirm.ZIndex = 5
 Confirm.Parent = Gui
 
 Corner(Confirm)
@@ -310,7 +304,7 @@ Yes.Text = "YES"
 Yes.TextColor3 = Color3.new(1,1,1)
 Yes.Font = Enum.Font.GothamBold
 Yes.TextSize = 13
-Yes.ZIndex = 22
+Yes.ZIndex = 5
 Yes.Parent = Confirm
 Corner(Yes)
 
@@ -322,7 +316,7 @@ No.Text = "NO"
 No.TextColor3 = Color3.new(1,1,1)
 No.Font = Enum.Font.GothamBold
 No.TextSize = 13
-No.ZIndex = 22
+No.ZIndex = 5
 No.Parent = Confirm
 Corner(No)
 
@@ -346,7 +340,6 @@ local Grid = Instance.new("Frame")
 Grid.Size = UDim2.fromOffset(588,100)
 Grid.Position = UDim2.fromOffset(16,60)
 Grid.BackgroundTransparency = 1
-Grid.ZIndex = 7
 Grid.Parent = Main
 
 --========================================
@@ -358,7 +351,6 @@ SpeedSliderHolder.Size = UDim2.fromOffset(286,52)
 SpeedSliderHolder.Position = UDim2.fromOffset(16,174)
 SpeedSliderHolder.BackgroundTransparency = 1
 SpeedSliderHolder.Visible = false
-SpeedSliderHolder.ZIndex = 7
 SpeedSliderHolder.Parent = Main
 
 local SpeedLabel = Label(SpeedSliderHolder,"WALKSPEED: 16",0,0,286,20,12,nil,Enum.TextXAlignment.Left)
@@ -367,14 +359,12 @@ local Bar = Instance.new("Frame")
 Bar.Size = UDim2.fromOffset(286,10)
 Bar.Position = UDim2.fromOffset(0,28)
 Bar.BackgroundColor3 = Panel
-Bar.ZIndex = 8
 Bar.Parent = SpeedSliderHolder
 Corner(Bar)
 
 local Fill = Instance.new("Frame")
 Fill.Size = UDim2.new(16/200,0,1,0)
 Fill.BackgroundColor3 = Purple
-Fill.ZIndex = 9
 Fill.Parent = Bar
 Corner(Fill)
 
@@ -382,7 +372,6 @@ local Knob = Instance.new("Frame")
 Knob.Size = UDim2.fromOffset(16,16)
 Knob.Position = UDim2.new(16/200,-8,0.5,-8)
 Knob.BackgroundColor3 = Color3.new(1,1,1)
-Knob.ZIndex = 10
 Knob.Parent = Bar
 Corner(Knob)
 
@@ -456,7 +445,6 @@ FlySliderHolder.Size = UDim2.fromOffset(286,52)
 FlySliderHolder.Position = UDim2.fromOffset(318,174)
 FlySliderHolder.BackgroundTransparency = 1
 FlySliderHolder.Visible = false
-FlySliderHolder.ZIndex = 7
 FlySliderHolder.Parent = Main
 
 local FlySpeedLabel = Label(FlySliderHolder,"FLY SPEED: 50",0,0,286,20,12,nil,Enum.TextXAlignment.Left)
@@ -465,14 +453,12 @@ local FlyBar = Instance.new("Frame")
 FlyBar.Size = UDim2.fromOffset(286,10)
 FlyBar.Position = UDim2.fromOffset(0,28)
 FlyBar.BackgroundColor3 = Panel
-FlyBar.ZIndex = 8
 FlyBar.Parent = FlySliderHolder
 Corner(FlyBar)
 
 local FlyFill = Instance.new("Frame")
 FlyFill.Size = UDim2.new(50/200,0,1,0)
 FlyFill.BackgroundColor3 = Purple
-FlyFill.ZIndex = 9
 FlyFill.Parent = FlyBar
 Corner(FlyFill)
 
@@ -480,7 +466,6 @@ local FlyKnob = Instance.new("Frame")
 FlyKnob.Size = UDim2.fromOffset(16,16)
 FlyKnob.Position = UDim2.new(50/200,-8,0.5,-8)
 FlyKnob.BackgroundColor3 = Color3.new(1,1,1)
-FlyKnob.ZIndex = 10
 FlyKnob.Parent = FlyBar
 Corner(FlyKnob)
 
@@ -1045,4 +1030,4 @@ RunService.RenderStepped:Connect(function()
 	end
 end)
 
-print("KIRILL HUB V6.6 LOADED")
+print("KIRILL HUB V6.7 LOADED")

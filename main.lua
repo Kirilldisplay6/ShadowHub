@@ -1,5 +1,5 @@
 --========================================
---          KIRILL HUB V5.2
+--          KIRILL HUB V5.4
 --          KIRILL SCRIPTS
 --========================================
 
@@ -8,7 +8,7 @@ local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 
 local Player = Players.LocalPlayer
-local KEY = "kirilldisplay7"
+local KEY = "joinggkirillscripts"
 
 local Purple = Color3.fromRGB(160,90,255)
 local Dark = Color3.fromRGB(15,11,25)
@@ -19,6 +19,8 @@ local ESPEnabled = false
 local Names = false
 local TrackerEnabled = false
 local HitboxViewerEnabled = false
+local NoclipEnabled = false
+local SpeedEnabled = false
 local Speed = 16
 
 local NameObjects = {}
@@ -26,6 +28,7 @@ local ESPObjects = {}
 local TrackerObjects = {}
 local HitboxObjects = {}
 local HitboxConnections = {}
+local SavedCanCollide = {}
 
 local BodyPartNames = {
 	Head = true,
@@ -116,7 +119,7 @@ Corner(KeyFrame,14)
 Stroke(KeyFrame,Purple,2)
 
 Label(KeyFrame,"KIRILL HUB",16,30,15)
-Label(KeyFrame,"KIRILL SCRIPTS • V5.2",46,24,13,Color3.fromRGB(230,225,245))
+Label(KeyFrame,"KIRILL SCRIPTS • V5.4",46,24,13,Color3.fromRGB(230,225,245))
 
 local KeyBox = Instance.new("TextBox")
 KeyBox.Size = UDim2.new(0.86,0,0,40)
@@ -153,7 +156,7 @@ local MainScale = Instance.new("UIScale")
 MainScale.Parent = Main
 
 Label(Main,"KIRILL HUB",38,35)
-Label(Main,"KIRILL SCRIPTS • V5.2",68,25)
+Label(Main,"KIRILL SCRIPTS • V5.4",68,25)
 
 --========================================
 -- THREE DOTS
@@ -263,16 +266,23 @@ Yes.MouseButton1Click:Connect(function()
 end)
 
 --========================================
--- WALKSPEED SLIDER
+-- WALKSPEED BUTTON + SLIDER
 --========================================
 
-local SpeedLabel = Label(Main,"WALKSPEED: 16",110,25)
+local SpeedSliderHolder = Instance.new("Frame")
+SpeedSliderHolder.Size = UDim2.new(1,0,0,58)
+SpeedSliderHolder.Position = UDim2.fromOffset(0,155)
+SpeedSliderHolder.BackgroundTransparency = 1
+SpeedSliderHolder.Visible = false
+SpeedSliderHolder.Parent = Main
+
+local SpeedLabel = Label(SpeedSliderHolder,"WALKSPEED: 16",0,25)
 
 local Bar = Instance.new("Frame")
 Bar.Size = UDim2.new(0.84,0,0,10)
-Bar.Position = UDim2.new(0.08,0,0,145)
+Bar.Position = UDim2.new(0.08,0,0,34)
 Bar.BackgroundColor3 = Panel
-Bar.Parent = Main
+Bar.Parent = SpeedSliderHolder
 Corner(Bar)
 
 local Fill = Instance.new("Frame")
@@ -295,7 +305,7 @@ local function ApplySpeed()
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 
 	if humanoid then
-		humanoid.WalkSpeed = Speed
+		humanoid.WalkSpeed = SpeedEnabled and Speed or 16
 	end
 end
 
@@ -311,10 +321,21 @@ local function SetSpeed(x)
 	Knob.Position = UDim2.new(percent,-9,0.5,-9)
 
 	SpeedLabel.Text = "WALKSPEED: "..Speed
-	ApplySpeed()
+	if SpeedEnabled then
+		ApplySpeed()
+	end
 end
 
+local SpeedButton
+SpeedButton = Button(Main,"SPEED: OFF",110,function()
+	SpeedEnabled = not SpeedEnabled
+	SpeedButton.Text = SpeedEnabled and "SPEED: ON" or "SPEED: OFF"
+	SpeedSliderHolder.Visible = SpeedEnabled
+	ApplySpeed()
+end)
+
 Bar.InputBegan:Connect(function(input)
+	if not SpeedEnabled then return end
 	if input.UserInputType == Enum.UserInputType.MouseButton1
 		or input.UserInputType == Enum.UserInputType.Touch then
 		Dragging = true
@@ -338,9 +359,53 @@ UIS.InputEnded:Connect(function(input)
 	end
 end)
 
+--========================================
+-- NOCLIP
+--========================================
+
+local function RestoreNoclip()
+	for part, canCollide in pairs(SavedCanCollide) do
+		if part and part.Parent then
+			part.CanCollide = canCollide
+		end
+	end
+	table.clear(SavedCanCollide)
+end
+
+local function ApplyNoclip()
+	local character = Player.Character
+	if not character then return end
+
+	for _, desc in ipairs(character:GetDescendants()) do
+		if desc:IsA("BasePart") then
+			if SavedCanCollide[desc] == nil then
+				SavedCanCollide[desc] = desc.CanCollide
+			end
+			desc.CanCollide = false
+		end
+	end
+end
+
+local NoclipButton
+NoclipButton = Button(Main,"NOCLIP: OFF",225,function()
+	NoclipEnabled = not NoclipEnabled
+	NoclipButton.Text = NoclipEnabled and "NOCLIP: ON" or "NOCLIP: OFF"
+	if NoclipEnabled then
+		ApplyNoclip()
+	else
+		RestoreNoclip()
+	end
+end)
+
 Player.CharacterAdded:Connect(function()
+	table.clear(SavedCanCollide)
 	task.wait(0.5)
-	ApplySpeed()
+	if SpeedEnabled then
+		ApplySpeed()
+	end
+	if NoclipEnabled then
+		ApplyNoclip()
+	end
 end)
 
 --========================================
@@ -398,7 +463,7 @@ end
 
 local NameButton
 
-NameButton = Button(Main,"SHOW NICKNAMES: OFF",180,function()
+NameButton = Button(Main,"SHOW NICKNAMES: OFF",275,function()
 	Names = not Names
 	NameButton.Text = Names and "SHOW NICKNAMES: ON" or "SHOW NICKNAMES: OFF"
 	UpdateNames()
@@ -448,7 +513,7 @@ end
 
 local ESPButton
 
-ESPButton = Button(Main,"RED ESP: OFF",230,function()
+ESPButton = Button(Main,"RED ESP: OFF",325,function()
 	ESPEnabled = not ESPEnabled
 	ESPButton.Text = ESPEnabled and "RED ESP: ON" or "RED ESP: OFF"
 	UpdateESP()
@@ -528,7 +593,7 @@ end
 
 local TrackerButton
 
-TrackerButton = Button(Main,"PLAYER TRACKER: OFF",280,function()
+TrackerButton = Button(Main,"PLAYER TRACKER: OFF",375,function()
 	TrackerEnabled = not TrackerEnabled
 
 	TrackerButton.Text = TrackerEnabled
@@ -625,7 +690,7 @@ end
 
 local HitboxButton
 
-HitboxButton = Button(Main,"HITBOX VIEWER: OFF",330,function()
+HitboxButton = Button(Main,"HITBOX VIEWER: OFF",425,function()
 	HitboxViewerEnabled = not HitboxViewerEnabled
 
 	HitboxButton.Text = HitboxViewerEnabled
@@ -680,12 +745,18 @@ Button(KeyFrame,"UNLOCK HUB",136,function()
 	if KeyBox.Text == KEY then
 		KeyFrame.Visible = false
 		Main.Visible = true
+		SpeedSliderHolder.Visible = SpeedEnabled
 
 		UpdateESP()
 		UpdateNames()
 		UpdateTracker()
 		UpdateHitboxes()
-		ApplySpeed()
+		if SpeedEnabled then
+			ApplySpeed()
+		end
+		if NoclipEnabled then
+			ApplyNoclip()
+		end
 	else
 		Status.Text = "INCORRECT KEY!"
 		Status.TextColor3 = Color3.fromRGB(255,70,90)
@@ -695,6 +766,12 @@ end,0.86,38)
 --========================================
 -- UPDATE LOOP
 --========================================
+
+RunService.Stepped:Connect(function()
+	if NoclipEnabled then
+		ApplyNoclip()
+	end
+end)
 
 RunService.Heartbeat:Connect(function()
 	if TrackerEnabled then
@@ -727,5 +804,5 @@ end)
 -- FOOTER
 --========================================
 
-Label(Main,"KIRILL HUB • V5.2",585,25)
-print(" KIRILL HUB V5.2 LOADED")
+Label(Main,"KIRILL HUB • V5.4",585,25)
+print(" KIRILL HUB V5.4 LOADED")

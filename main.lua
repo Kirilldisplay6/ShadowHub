@@ -1,9 +1,9 @@
 --========================================
---          KIRILL HUB V6.6
+--          KIRILL HUB V6.4
 --          KIRILL SCRIPTS
 --========================================
 
-local VERSION = "V6.6"
+local VERSION = "V6.4"
 local KEY = "kirilldisplay7"
 
 local Players = game:GetService("Players")
@@ -37,7 +37,6 @@ local TrackerObjects = {}
 local HitboxObjects = {}
 local HitboxConnections = {}
 local SavedCanCollide = {}
-local SpeedConn = nil
 
 local BodyPartNames = {
 	Head = true,
@@ -80,7 +79,7 @@ Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 Gui.Parent = PlayerGui
 
 local function Corner(obj,r)
-	local c = Instance.new("UICornner")
+	local c = Instance.new("UICorner")
 	c.CornerRadius = UDim.new(0,r or 10)
 	c.Parent = obj
 end
@@ -191,24 +190,17 @@ local function RefreshHorizontalScale()
 	KeyScale.Scale = math.clamp(math.min(keyFitX, keyFitY), 0.55, 1.25)
 end
 
-local ViewportConn = nil
-local function HookViewport()
-	if ViewportConn then
-		ViewportConn:Disconnect()
-		ViewportConn = nil
-	end
-	local cam = workspace.CurrentCamera
-	if cam then
-		ViewportConn = cam:GetPropertyChangedSignal("ViewportSize"):Connect(RefreshHorizontalScale)
-	end
-end
-
 RefreshHorizontalScale()
-HookViewport()
 workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
 	RefreshHorizontalScale()
-	HookViewport()
+	local cam = workspace.CurrentCamera
+	if cam then
+		cam:GetPropertyChangedSignal("ViewportSize"):Connect(RefreshHorizontalScale)
+	end
 end)
+if workspace.CurrentCamera then
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(RefreshHorizontalScale)
+end
 
 Label(Main,"KIRILL HUB • "..VERSION,16,10,250,24,15,nil,Enum.TextXAlignment.Left)
 Label(Main,"KIRILL SCRIPTS",16,32,250,18,11,Color3.fromRGB(215,210,235),Enum.TextXAlignment.Left)
@@ -322,10 +314,6 @@ No.MouseButton1Click:Connect(function()
 end)
 
 Yes.MouseButton1Click:Connect(function()
-	if SpeedConn then
-		SpeedConn:Disconnect()
-		SpeedConn = nil
-	end
 	Gui:Destroy()
 end)
 
@@ -373,31 +361,13 @@ Knob.Parent = Bar
 Corner(Knob)
 
 local Dragging = false
-local ApplyingSpeed = false
 
 local function ApplySpeed()
 	local character = Player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not humanoid then return end
 
-	if SpeedConn then
-		SpeedConn:Disconnect()
-		SpeedConn = nil
-	end
-
-	ApplyingSpeed = true
-	humanoid.WalkSpeed = SpeedEnabled and Speed or 16
-	ApplyingSpeed = false
-
-	if SpeedEnabled then
-		SpeedConn = humanoid:GetPropertyChangedSignal("WalkSpeed"):Connect(function()
-			if not SpeedEnabled or ApplyingSpeed then return end
-			if humanoid.WalkSpeed ~= Speed then
-				ApplyingSpeed = true
-				humanoid.WalkSpeed = Speed
-				ApplyingSpeed = false
-			end
-		end)
+	if humanoid then
+		humanoid.WalkSpeed = SpeedEnabled and Speed or 16
 	end
 end
 
@@ -496,12 +466,7 @@ local function StopFly()
 		FlyBG = nil
 	end
 	local char = Player.Character
-	local root = char and char:FindFirstChild("HumanoidRootPart")
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	if root then
-		root.AssemblyLinearVelocity = Vector3.zero
-		root.AssemblyAngularVelocity = Vector3.zero
-	end
 	if hum then
 		hum.PlatformStand = false
 		hum.AutoRotate = SavedAutoRotate
@@ -526,18 +491,19 @@ local function StartFly()
 
 	local cam = workspace.CurrentCamera
 	local look = cam and cam.CFrame.LookVector or root.CFrame.LookVector
-	if look.Magnitude < 0.001 then
-		look = Vector3.new(0, 0, -1)
+	local flatLook = Vector3.new(look.X, 0, look.Z)
+	if flatLook.Magnitude < 0.001 then
+		flatLook = Vector3.new(0, 0, -1)
 	else
-		look = look.Unit
+		flatLook = flatLook.Unit
 	end
 
 	FlyBG = Instance.new("BodyGyro")
 	FlyBG.Name = "KirillFlyGyro"
 	FlyBG.MaxTorque = Vector3.new(1e6,1e6,1e6)
-	FlyBG.P = 18000
-	FlyBG.D = 700
-	FlyBG.CFrame = CFrame.lookAt(root.Position, root.Position + look)
+	FlyBG.P = 12000
+	FlyBG.D = 600
+	FlyBG.CFrame = CFrame.lookAt(root.Position, root.Position + flatLook)
 	FlyBG.Parent = root
 end
 
@@ -1034,10 +1000,17 @@ RunService.Heartbeat:Connect(function()
 			local moveDir = hum.MoveDirection
 			if moveDir.Magnitude > 0.05 then
 				local flatLook = Vector3.new(camLook.X, 0, camLook.Z)
-				flatLook = flatLook.Magnitude > 0.001 and flatLook.Unit or Vector3.new(0, 0, -1)
-
+				if flatLook.Magnitude > 0.001 then
+					flatLook = flatLook.Unit
+				else
+					flatLook = Vector3.new(0, 0, -1)
+				end
 				local flatRight = Vector3.new(camRight.X, 0, camRight.Z)
-				flatRight = flatRight.Magnitude > 0.001 and flatRight.Unit or Vector3.new(1, 0, 0)
+				if flatRight.Magnitude > 0.001 then
+					flatRight = flatRight.Unit
+				else
+					flatRight = Vector3.new(1, 0, 0)
+				end
 
 				local forwardAmt = moveDir:Dot(flatLook)
 				local rightAmt = moveDir:Dot(flatRight)
@@ -1061,8 +1034,19 @@ RunService.Heartbeat:Connect(function()
 				FlyBV.Velocity = Vector3.zero
 			end
 
-			local lookDir = camLook.Magnitude > 0.001 and camLook.Unit or root.CFrame.LookVector
-			FlyBG.CFrame = CFrame.lookAt(root.Position, root.Position + lookDir)
+			-- Поворачиваем персонажа туда, куда смотрит камера (с мягким наклоном по вертикали при полёте)
+			local targetLook = camLook
+			if dir.Magnitude > 0.05 then
+				local moveUnit = dir.Unit
+				targetLook = Vector3.new(camLook.X, moveUnit.Y * 0.45, camLook.Z)
+				if targetLook.Magnitude < 0.001 then
+					targetLook = camLook
+				else
+					targetLook = targetLook.Unit
+				end
+			end
+
+			FlyBG.CFrame = CFrame.lookAt(root.Position, root.Position + targetLook)
 		end
 	end
 end)
@@ -1088,4 +1072,4 @@ RunService.RenderStepped:Connect(function()
 	end
 end)
 
-print("KIRILL HUB V6.6 LOADED")
+print("KIRILL HUB V6.4 LOADED")

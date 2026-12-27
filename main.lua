@@ -1,9 +1,9 @@
 --========================================
---          KIRILL HUB V6.3
+--          KIRILL HUB V6.4
 --          KIRILL SCRIPTS
 --========================================
 
-local VERSION = "V6.3"
+local VERSION = "V6.4"
 local KEY = "kirilldisplay7"
 
 local Players = game:GetService("Players")
@@ -29,6 +29,7 @@ local FlyEnabled = false
 local FlySpeed = 50
 local FlyBV = nil
 local FlyBG = nil
+local SavedAutoRotate = true
 
 local NameObjects = {}
 local ESPObjects = {}
@@ -468,6 +469,7 @@ local function StopFly()
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if hum then
 		hum.PlatformStand = false
+		hum.AutoRotate = SavedAutoRotate
 	end
 end
 
@@ -478,18 +480,30 @@ local function StartFly()
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if not root or not hum then return end
 
+	SavedAutoRotate = hum.AutoRotate
+	hum.AutoRotate = false
+
 	FlyBV = Instance.new("BodyVelocity")
 	FlyBV.Name = "KirillFlyVelocity"
 	FlyBV.MaxForce = Vector3.new(1e6,1e6,1e6)
 	FlyBV.Velocity = Vector3.zero
 	FlyBV.Parent = root
 
+	local cam = workspace.CurrentCamera
+	local look = cam and cam.CFrame.LookVector or root.CFrame.LookVector
+	local flatLook = Vector3.new(look.X, 0, look.Z)
+	if flatLook.Magnitude < 0.001 then
+		flatLook = Vector3.new(0, 0, -1)
+	else
+		flatLook = flatLook.Unit
+	end
+
 	FlyBG = Instance.new("BodyGyro")
 	FlyBG.Name = "KirillFlyGyro"
 	FlyBG.MaxTorque = Vector3.new(1e6,1e6,1e6)
-	FlyBG.P = 6000
-	FlyBG.D = 450
-	FlyBG.CFrame = workspace.CurrentCamera and workspace.CurrentCamera.CFrame or root.CFrame
+	FlyBG.P = 12000
+	FlyBG.D = 600
+	FlyBG.CFrame = CFrame.lookAt(root.Position, root.Position + flatLook)
 	FlyBG.Parent = root
 end
 
@@ -976,12 +990,13 @@ RunService.Heartbeat:Connect(function()
 				StartFly()
 			end
 
+			hum.AutoRotate = false
+
 			local camCF = cam.CFrame
 			local camLook = camCF.LookVector
 			local camRight = camCF.RightVector
 			local dir = Vector3.zero
 
-			-- Мобильный джойстик: переводим движение относительно камеры в 3D-вектор взгляда
 			local moveDir = hum.MoveDirection
 			if moveDir.Magnitude > 0.05 then
 				local flatLook = Vector3.new(camLook.X, 0, camLook.Z)
@@ -1002,7 +1017,6 @@ RunService.Heartbeat:Connect(function()
 				dir = (camLook * forwardAmt) + (flatRight * rightAmt)
 			end
 
-			-- Клавиатура (ПК): W/A/S/D строго по камере + Space/E вверх, Q/Ctrl вниз
 			if UIS.KeyboardEnabled and not UIS:GetFocusedTextBox() then
 				local forwardKey = (UIS:IsKeyDown(Enum.KeyCode.W) and 1 or 0) - (UIS:IsKeyDown(Enum.KeyCode.S) and 1 or 0)
 				local rightKey = (UIS:IsKeyDown(Enum.KeyCode.D) and 1 or 0) - (UIS:IsKeyDown(Enum.KeyCode.A) and 1 or 0)
@@ -1020,7 +1034,19 @@ RunService.Heartbeat:Connect(function()
 				FlyBV.Velocity = Vector3.zero
 			end
 
-			FlyBG.CFrame = CFrame.lookAt(root.Position, root.Position + camLook)
+			-- Поворачиваем персонажа туда, куда смотрит камера (с мягким наклоном по вертикали при полёте)
+			local targetLook = camLook
+			if dir.Magnitude > 0.05 then
+				local moveUnit = dir.Unit
+				targetLook = Vector3.new(camLook.X, moveUnit.Y * 0.45, camLook.Z)
+				if targetLook.Magnitude < 0.001 then
+					targetLook = camLook
+				else
+					targetLook = targetLook.Unit
+				end
+			end
+
+			FlyBG.CFrame = CFrame.lookAt(root.Position, root.Position + targetLook)
 		end
 	end
 end)
@@ -1046,4 +1072,4 @@ RunService.RenderStepped:Connect(function()
 	end
 end)
 
-print("KIRILL HUB V6.3 LOADED")
+print("KIRILL HUB V6.4 LOADED")

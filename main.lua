@@ -1,14 +1,16 @@
 --========================================
---          KIRILL HUB V5.8
+--          KIRILL HUB V6.1
 --          KIRILL SCRIPTS
 --========================================
+
+local VERSION = "V6.1"
+local KEY = "kirilldisplay7"
 
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 
 local Player = Players.LocalPlayer
-local KEY = "kirilldisplay7"
 
 local Purple = Color3.fromRGB(160,90,255)
 local Dark = Color3.fromRGB(15,11,25)
@@ -62,11 +64,18 @@ local BodyPartNames = {
 -- GUI
 --========================================
 
+local PlayerGui = Player:WaitForChild("PlayerGui")
+local OldGui = PlayerGui:FindFirstChild("KirillHub")
+if OldGui then
+	OldGui:Destroy()
+end
+
 local Gui = Instance.new("ScreenGui")
 Gui.Name = "KirillHub"
 Gui.ResetOnSpawn = false
 Gui.IgnoreGuiInset = true
-Gui.Parent = Player:WaitForChild("PlayerGui")
+Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+Gui.Parent = PlayerGui
 
 local function Corner(obj,r)
 	local c = Instance.new("UICorner")
@@ -104,6 +113,7 @@ local function Button(parent,text,x,y,w,h,callback)
 	b.TextColor3 = Color3.new(1,1,1)
 	b.Font = Enum.Font.GothamBold
 	b.TextSize = 12
+	b.AutoButtonColor = true
 	b.Parent = parent
 	Corner(b,9)
 	Stroke(b,Purple,1.2)
@@ -128,11 +138,11 @@ local KeyScale = Instance.new("UIScale")
 KeyScale.Parent = KeyFrame
 
 Label(KeyFrame,"KIRILL HUB",16,12,408,26,16)
-Label(KeyFrame,"KIRILL SCRIPTS • V5.8",16,38,408,20,12,Color3.fromRGB(225,220,240))
+Label(KeyFrame,"KIRILL SCRIPTS • "..VERSION,16,38,408,20,12,Color3.fromRGB(225,220,240))
 
 local KeyBox = Instance.new("TextBox")
-KeyBox.Size = UDim2.fromOffset(250,38)
-KeyBox.Position = UDim2.fromOffset(18,74)
+KeyBox.Size = UDim2.fromOffset(252,38)
+KeyBox.Position = UDim2.fromOffset(16,76)
 KeyBox.PlaceholderText = "Enter access key..."
 KeyBox.Text = ""
 KeyBox.ClearTextOnFocus = false
@@ -145,7 +155,7 @@ KeyBox.Parent = KeyFrame
 Corner(KeyBox,9)
 Stroke(KeyBox,Purple,1)
 
-local Status = Label(KeyFrame,"WAITING FOR KEY...",18,136,404,24,12,Color3.fromRGB(220,215,235))
+local Status = Label(KeyFrame,"WAITING FOR KEY...",16,134,408,26,12,Color3.fromRGB(220,215,235))
 
 --========================================
 -- HORIZONTAL MAIN WINDOW
@@ -169,6 +179,7 @@ local function RefreshHorizontalScale()
 	local cam = workspace.CurrentCamera
 	if not cam then return end
 	local vp = cam.ViewportSize
+	if vp.X <= 0 or vp.Y <= 0 then return end
 	local fitX = (vp.X * 0.94) / 620
 	local fitY = (vp.Y * 0.88) / 275
 	MainScale.Scale = math.clamp(math.min(fitX, fitY), 0.5, 1.25) * UserScale
@@ -179,11 +190,18 @@ local function RefreshHorizontalScale()
 end
 
 RefreshHorizontalScale()
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+	RefreshHorizontalScale()
+	local cam = workspace.CurrentCamera
+	if cam then
+		cam:GetPropertyChangedSignal("ViewportSize"):Connect(RefreshHorizontalScale)
+	end
+end)
 if workspace.CurrentCamera then
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(RefreshHorizontalScale)
 end
 
-Label(Main,"KIRILL HUB • V5.8",16,10,250,24,15,nil,Enum.TextXAlignment.Left)
+Label(Main,"KIRILL HUB • "..VERSION,16,10,250,24,15,nil,Enum.TextXAlignment.Left)
 Label(Main,"KIRILL SCRIPTS",16,32,250,18,11,Color3.fromRGB(215,210,235),Enum.TextXAlignment.Left)
 
 --========================================
@@ -906,8 +924,9 @@ end)
 -- KEY CHECK
 --========================================
 
-Button(KeyFrame,"UNLOCK HUB",278,74,144,38,function()
-	if KeyBox.Text == KEY then
+Button(KeyFrame,"UNLOCK HUB",278,76,146,38,function()
+	local entered = string.gsub(KeyBox.Text, "^%s*(.-)%s*$", "%1")
+	if entered == KEY then
 		KeyFrame.Visible = false
 		Main.Visible = true
 		SpeedSliderHolder.Visible = SpeedEnabled
@@ -1000,4 +1019,4 @@ RunService.RenderStepped:Connect(function()
 	end
 end)
 
-print(" KIRILL HUB V5.8 LOADED")
+print("KIRILL HUB V6.1 LOADED")

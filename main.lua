@@ -1,9 +1,9 @@
 --========================================
---          KIRILL HUB V6.7
+--          KIRILL HUB V6.8
 --          KIRILL SCRIPTS
 --========================================
 
-local VERSION = "V6.7"
+local VERSION = "V6.8"
 local KEY = "kirilldisplay7"
 
 local Players = game:GetService("Players")
@@ -72,21 +72,22 @@ end
 local Gui = Instance.new("ScreenGui")
 Gui.Name = "KirillHub"
 Gui.ResetOnSpawn = false
-Gui.IgnoreGuiInset = false
+Gui.IgnoreGuiInset = true
 Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-Gui.Parent = PlayerGui
 
-local function Corner(obj,r)
-	local c = Instance.new("UICornner")
-	c.CornerRadius = UDim.new(0,r or 10)
-	c.Parent = obj
+local parentOk = pcall(function()
+	Gui.Parent = PlayerGui
+end)
+if not parentOk then
+	Gui.Parent = Player:WaitForChild("PlayerGui")
 end
 
-local function Stroke(obj,color,thickness)
-	local s = Instance.new("UIStroke")
-	s.Color = color or Purple
-	s.Thickness = thickness or 1.5
-	s.Parent = obj
+local function SafeCorner(obj, r)
+	pcall(function()
+		local c = Instance.new("UICorner")
+		c.CornerRadius = UDim.new(0, r or 10)
+		c.Parent = obj
+	end)
 end
 
 local function Label(parent,text,x,y,w,h,size,color,align)
@@ -94,12 +95,13 @@ local function Label(parent,text,x,y,w,h,size,color,align)
 	l.Size = UDim2.fromOffset(w,h)
 	l.Position = UDim2.fromOffset(x,y)
 	l.BackgroundTransparency = 1
+	l.BorderSizePixel = 0
 	l.Text = text
 	l.TextColor3 = color or Color3.new(1,1,1)
 	l.Font = Enum.Font.GothamBold
 	l.TextSize = size or 13
 	l.TextXAlignment = align or Enum.TextXAlignment.Center
-	l.ZIndex = 2
+	l.ZIndex = 10
 	l.Parent = parent
 	return l
 end
@@ -109,15 +111,15 @@ local function Button(parent,text,x,y,w,h,callback)
 	b.Size = UDim2.fromOffset(w,h)
 	b.Position = UDim2.fromOffset(x,y)
 	b.BackgroundColor3 = Panel
+	b.BorderSizePixel = 0
 	b.Text = text
 	b.TextColor3 = Color3.new(1,1,1)
 	b.Font = Enum.Font.GothamBold
 	b.TextSize = 12
 	b.AutoButtonColor = true
-	b.ZIndex = 3
+	b.ZIndex = 12
 	b.Parent = parent
-	Corner(b,9)
-	Stroke(b,Purple,1.2)
+	SafeCorner(b, 9)
 	b.MouseButton1Click:Connect(callback)
 	return b
 end
@@ -132,15 +134,9 @@ KeyFrame.Position = UDim2.new(0.5,-220,0.5,-92)
 KeyFrame.BackgroundColor3 = Dark
 KeyFrame.BorderSizePixel = 0
 KeyFrame.Active = true
-KeyFrame.ZIndex = 1
+KeyFrame.ZIndex = 5
 KeyFrame.Parent = Gui
-
-Corner(KeyFrame,14)
-Stroke(KeyFrame,Purple,2)
-
-local KeyScale = Instance.new("UIScale")
-KeyScale.Scale = 1
-KeyScale.Parent = KeyFrame
+SafeCorner(KeyFrame, 14)
 
 Label(KeyFrame,"KIRILL HUB",16,12,408,26,16)
 Label(KeyFrame,"KIRILL SCRIPTS • "..VERSION,16,38,408,20,12,Color3.fromRGB(225,220,240))
@@ -152,14 +148,14 @@ KeyBox.PlaceholderText = "Enter access key..."
 KeyBox.Text = ""
 KeyBox.ClearTextOnFocus = false
 KeyBox.BackgroundColor3 = Panel
+KeyBox.BorderSizePixel = 0
 KeyBox.TextColor3 = Color3.fromRGB(220,215,235)
 KeyBox.PlaceholderColor3 = Color3.fromRGB(165,160,185)
 KeyBox.Font = Enum.Font.GothamMedium
 KeyBox.TextSize = 13
-KeyBox.ZIndex = 3
+KeyBox.ZIndex = 12
 KeyBox.Parent = KeyFrame
-Corner(KeyBox,9)
-Stroke(KeyBox,Purple,1)
+SafeCorner(KeyBox, 9)
 
 local Status = Label(KeyFrame,"WAITING FOR KEY...",16,134,408,26,12,Color3.fromRGB(220,215,235))
 
@@ -174,15 +170,17 @@ Main.BackgroundColor3 = Dark
 Main.BorderSizePixel = 0
 Main.Visible = false
 Main.Active = true
-Main.ZIndex = 1
+Main.ZIndex = 5
 Main.Parent = Gui
-
-Corner(Main,16)
-Stroke(Main,Purple,2)
+SafeCorner(Main, 16)
 
 local MainScale = Instance.new("UIScale")
 MainScale.Scale = 1
 MainScale.Parent = Main
+
+local KeyScale = Instance.new("UIScale")
+KeyScale.Scale = 1
+KeyScale.Parent = KeyFrame
 
 local UserScale = 1
 local function RefreshHorizontalScale()
@@ -222,6 +220,7 @@ local Dots = Instance.new("Frame")
 Dots.Size = UDim2.fromOffset(100,28)
 Dots.Position = UDim2.new(1,-112,0,10)
 Dots.BackgroundTransparency = 1
+Dots.ZIndex = 10
 Dots.Parent = Main
 
 local function MakeDot(color,x)
@@ -229,10 +228,11 @@ local function MakeDot(color,x)
 	b.Size = UDim2.fromOffset(22,22)
 	b.Position = UDim2.fromOffset(x,3)
 	b.BackgroundColor3 = color
+	b.BorderSizePixel = 0
 	b.Text = ""
-	b.ZIndex = 3
+	b.ZIndex = 12
 	b.Parent = Dots
-	Corner(b,50)
+	SafeCorner(b, 50)
 	return b
 end
 
@@ -248,16 +248,15 @@ local FloatButton = Instance.new("TextButton")
 FloatButton.Size = UDim2.fromOffset(115,42)
 FloatButton.Position = UDim2.new(0,18,0.5,-21)
 FloatButton.BackgroundColor3 = Dark
+FloatButton.BorderSizePixel = 0
 FloatButton.Text = "KIRILL HUB"
 FloatButton.TextColor3 = Color3.new(1,1,1)
 FloatButton.Font = Enum.Font.GothamBold
 FloatButton.TextSize = 13
 FloatButton.Visible = false
-FloatButton.ZIndex = 4
+FloatButton.ZIndex = 15
 FloatButton.Parent = Gui
-
-Corner(FloatButton)
-Stroke(FloatButton)
+SafeCorner(FloatButton, 10)
 
 FloatButton.MouseButton1Click:Connect(function()
 	Main.Visible = true
@@ -285,13 +284,12 @@ local Confirm = Instance.new("Frame")
 Confirm.Size = UDim2.fromOffset(280,145)
 Confirm.Position = UDim2.new(0.5,-140,0.5,-72)
 Confirm.BackgroundColor3 = Dark
+Confirm.BorderSizePixel = 0
 Confirm.Visible = false
 Confirm.Active = true
-Confirm.ZIndex = 5
+Confirm.ZIndex = 20
 Confirm.Parent = Gui
-
-Corner(Confirm)
-Stroke(Confirm,Red)
+SafeCorner(Confirm, 12)
 
 Label(Confirm,"CLOSE KIRILL HUB?",10,12,260,28,14)
 Label(Confirm,"Are you sure you want to close?",10,42,260,26,12)
@@ -300,25 +298,27 @@ local Yes = Instance.new("TextButton")
 Yes.Size = UDim2.fromOffset(105,34)
 Yes.Position = UDim2.fromOffset(22,94)
 Yes.BackgroundColor3 = Color3.fromRGB(180,25,35)
+Yes.BorderSizePixel = 0
 Yes.Text = "YES"
 Yes.TextColor3 = Color3.new(1,1,1)
 Yes.Font = Enum.Font.GothamBold
 Yes.TextSize = 13
-Yes.ZIndex = 5
+Yes.ZIndex = 22
 Yes.Parent = Confirm
-Corner(Yes)
+SafeCorner(Yes, 9)
 
 local No = Instance.new("TextButton")
 No.Size = UDim2.fromOffset(105,34)
 No.Position = UDim2.fromOffset(153,94)
 No.BackgroundColor3 = Panel
+No.BorderSizePixel = 0
 No.Text = "NO"
 No.TextColor3 = Color3.new(1,1,1)
 No.Font = Enum.Font.GothamBold
 No.TextSize = 13
-No.ZIndex = 5
+No.ZIndex = 22
 No.Parent = Confirm
-Corner(No)
+SafeCorner(No, 9)
 
 RedDot.MouseButton1Click:Connect(function()
 	Confirm.Visible = true
@@ -340,6 +340,7 @@ local Grid = Instance.new("Frame")
 Grid.Size = UDim2.fromOffset(588,100)
 Grid.Position = UDim2.fromOffset(16,60)
 Grid.BackgroundTransparency = 1
+Grid.ZIndex = 10
 Grid.Parent = Main
 
 --========================================
@@ -359,21 +360,24 @@ local Bar = Instance.new("Frame")
 Bar.Size = UDim2.fromOffset(286,10)
 Bar.Position = UDim2.fromOffset(0,28)
 Bar.BackgroundColor3 = Panel
+Bar.BorderSizePixel = 0
 Bar.Parent = SpeedSliderHolder
-Corner(Bar)
+SafeCorner(Bar, 10)
 
 local Fill = Instance.new("Frame")
 Fill.Size = UDim2.new(16/200,0,1,0)
 Fill.BackgroundColor3 = Purple
+Fill.BorderSizePixel = 0
 Fill.Parent = Bar
-Corner(Fill)
+SafeCorner(Fill, 10)
 
 local Knob = Instance.new("Frame")
 Knob.Size = UDim2.fromOffset(16,16)
 Knob.Position = UDim2.new(16/200,-8,0.5,-8)
 Knob.BackgroundColor3 = Color3.new(1,1,1)
+Knob.BorderSizePixel = 0
 Knob.Parent = Bar
-Corner(Knob)
+SafeCorner(Knob, 10)
 
 local Dragging = false
 
@@ -453,21 +457,25 @@ local FlyBar = Instance.new("Frame")
 FlyBar.Size = UDim2.fromOffset(286,10)
 FlyBar.Position = UDim2.fromOffset(0,28)
 FlyBar.BackgroundColor3 = Panel
+FlyBar.BorderSizePixel = 0
 FlyBar.Parent = FlySliderHolder
-Corner(FlyBar)
+SafeCorner(FlyBar, 10)
 
 local FlyFill = Instance.new("Frame")
 FlyFill.Size = UDim2.new(50/200,0,1,0)
 FlyFill.BackgroundColor3 = Purple
+FlyFill.BorderSizePixel = 0
+FlyBar.Parent = FlySliderHolder
 FlyFill.Parent = FlyBar
-Corner(FlyFill)
+SafeCorner(FlyFill, 10)
 
 local FlyKnob = Instance.new("Frame")
 FlyKnob.Size = UDim2.fromOffset(16,16)
 FlyKnob.Position = UDim2.new(50/200,-8,0.5,-8)
 FlyKnob.BackgroundColor3 = Color3.new(1,1,1)
+FlyKnob.BorderSizePixel = 0
 FlyKnob.Parent = FlyBar
-Corner(FlyKnob)
+SafeCorner(FlyKnob, 10)
 
 local FlyDragging = false
 
@@ -1030,4 +1038,4 @@ RunService.RenderStepped:Connect(function()
 	end
 end)
 
-print("KIRILL HUB V6.7 LOADED")
+print("KIRILL HUB V6.8 LOADED")

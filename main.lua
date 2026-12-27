@@ -1,9 +1,9 @@
 --========================================
---          KIRILL HUB V6.4
+--          KIRILL HUB V6.6
 --          KIRILL SCRIPTS
 --========================================
 
-local VERSION = "V6.4"
+local VERSION = "V6.6"
 local KEY = "kirilldisplay7"
 
 local Players = game:GetService("Players")
@@ -28,8 +28,7 @@ local Speed = 16
 local FlyEnabled = false
 local FlySpeed = 50
 local FlyBV = nil
-local FlyBG = nil
-local SavedAutoRotate = true
+local FlyVertical = 0
 
 local NameObjects = {}
 local ESPObjects = {}
@@ -74,12 +73,13 @@ end
 local Gui = Instance.new("ScreenGui")
 Gui.Name = "KirillHub"
 Gui.ResetOnSpawn = false
-Gui.IgnoreGuiInset = true
+Gui.IgnoreGuiInset = false
 Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+Gui.DisplayOrder = 999
 Gui.Parent = PlayerGui
 
 local function Corner(obj,r)
-	local c = Instance.new("UICorner")
+	local c = Instance.new("UICornner")
 	c.CornerRadius = UDim.new(0,r or 10)
 	c.Parent = obj
 end
@@ -101,6 +101,7 @@ local function Label(parent,text,x,y,w,h,size,color,align)
 	l.Font = Enum.Font.GothamBold
 	l.TextSize = size or 13
 	l.TextXAlignment = align or Enum.TextXAlignment.Center
+	l.ZIndex = (parent.ZIndex or 1) + 2
 	l.Parent = parent
 	return l
 end
@@ -115,6 +116,8 @@ local function Button(parent,text,x,y,w,h,callback)
 	b.Font = Enum.Font.GothamBold
 	b.TextSize = 12
 	b.AutoButtonColor = true
+	b.Active = true
+	b.ZIndex = (parent.ZIndex or 1) + 3
 	b.Parent = parent
 	Corner(b,9)
 	Stroke(b,Purple,1.2)
@@ -130,12 +133,16 @@ local KeyFrame = Instance.new("Frame")
 KeyFrame.Size = UDim2.fromOffset(440,185)
 KeyFrame.Position = UDim2.new(0.5,-220,0.5,-92)
 KeyFrame.BackgroundColor3 = Dark
+KeyFrame.Active = true
+KeyFrame.ClipsDescendants = false
+KeyFrame.ZIndex = 5
 KeyFrame.Parent = Gui
 
 Corner(KeyFrame,14)
 Stroke(KeyFrame,Purple,2)
 
 local KeyScale = Instance.new("UIScale")
+KeyScale.Scale = 1
 KeyScale.Parent = KeyFrame
 
 Label(KeyFrame,"KIRILL HUB",16,12,408,26,16)
@@ -152,6 +159,8 @@ KeyBox.TextColor3 = Color3.fromRGB(220,215,235)
 KeyBox.PlaceholderColor3 = Color3.fromRGB(165,160,185)
 KeyBox.Font = Enum.Font.GothamMedium
 KeyBox.TextSize = 13
+KeyBox.Active = true
+KeyBox.ZIndex = 8
 KeyBox.Parent = KeyFrame
 Corner(KeyBox,9)
 Stroke(KeyBox,Purple,1)
@@ -167,12 +176,16 @@ Main.Size = UDim2.fromOffset(620,275)
 Main.Position = UDim2.new(0.5,-310,0.5,-137)
 Main.BackgroundColor3 = Dark
 Main.Visible = false
+Main.Active = true
+Main.ClipsDescendants = false
+Main.ZIndex = 5
 Main.Parent = Gui
 
 Corner(Main,16)
 Stroke(Main,Purple,2)
 
 local MainScale = Instance.new("UIScale")
+MainScale.Scale = 1
 MainScale.Parent = Main
 
 local UserScale = 1
@@ -183,11 +196,11 @@ local function RefreshHorizontalScale()
 	if vp.X <= 0 or vp.Y <= 0 then return end
 	local fitX = (vp.X * 0.94) / 620
 	local fitY = (vp.Y * 0.88) / 275
-	MainScale.Scale = math.clamp(math.min(fitX, fitY), 0.5, 1.25) * UserScale
+	MainScale.Scale = math.clamp(math.min(fitX, fitY), 0.65, 1.25) * UserScale
 
 	local keyFitX = (vp.X * 0.92) / 440
 	local keyFitY = (vp.Y * 0.82) / 185
-	KeyScale.Scale = math.clamp(math.min(keyFitX, keyFitY), 0.55, 1.25)
+	KeyScale.Scale = math.clamp(math.min(keyFitX, keyFitY), 0.7, 1.25)
 end
 
 RefreshHorizontalScale()
@@ -213,6 +226,7 @@ local Dots = Instance.new("Frame")
 Dots.Size = UDim2.fromOffset(100,28)
 Dots.Position = UDim2.new(1,-112,0,10)
 Dots.BackgroundTransparency = 1
+Dots.ZIndex = 7
 Dots.Parent = Main
 
 local function MakeDot(color,x)
@@ -221,6 +235,8 @@ local function MakeDot(color,x)
 	b.Position = UDim2.fromOffset(x,3)
 	b.BackgroundColor3 = color
 	b.Text = ""
+	b.Active = true
+	b.ZIndex = 8
 	b.Parent = Dots
 	Corner(b,50)
 	return b
@@ -243,6 +259,8 @@ FloatButton.TextColor3 = Color3.new(1,1,1)
 FloatButton.Font = Enum.Font.GothamBold
 FloatButton.TextSize = 13
 FloatButton.Visible = false
+FloatButton.Active = true
+FloatButton.ZIndex = 12
 FloatButton.Parent = Gui
 
 Corner(FloatButton)
@@ -251,6 +269,57 @@ Stroke(FloatButton)
 FloatButton.MouseButton1Click:Connect(function()
 	Main.Visible = true
 	FloatButton.Visible = false
+end)
+
+--========================================
+-- FLY PAD (UP / DOWN)
+--========================================
+
+local FlyPad = Instance.new("Frame")
+FlyPad.Size = UDim2.fromOffset(156,64)
+FlyPad.Position = UDim2.new(0,18,0.5,32)
+FlyPad.BackgroundColor3 = Dark
+FlyPad.BackgroundTransparency = 0.1
+FlyPad.Visible = false
+FlyPad.Active = true
+FlyPad.ZIndex = 12
+FlyPad.Parent = Gui
+Corner(FlyPad,10)
+Stroke(FlyPad,Purple,1.5)
+
+local function MakeFlyPadBtn(text,x,y,w,h,bg,dirVal)
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.fromOffset(w,h)
+	b.Position = UDim2.fromOffset(x,y)
+	b.BackgroundColor3 = bg
+	b.Text = text
+	b.TextColor3 = Color3.new(1,1,1)
+	b.Font = Enum.Font.GothamBold
+	b.TextSize = 12
+	b.Active = true
+	b.ZIndex = 14
+	b.Parent = FlyPad
+	Corner(b,6)
+
+	b.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch then
+			FlyVertical = dirVal
+		end
+	end)
+	return b
+end
+
+MakeFlyPadBtn("UP",6,6,54,24,Color3.fromRGB(0,180,220),1)
+MakeFlyPadBtn("DOWN",6,34,54,24,Color3.fromRGB(160,180,200),-1)
+
+local FlyPadInfo = Label(FlyPad,"FLY PAD",66,18,84,28,12,Color3.fromRGB(220,215,245))
+
+UIS.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1
+		or input.UserInputType == Enum.UserInputType.Touch then
+		FlyVertical = 0
+	end
 end)
 
 --========================================
@@ -275,6 +344,8 @@ Confirm.Size = UDim2.fromOffset(280,145)
 Confirm.Position = UDim2.new(0.5,-140,0.5,-72)
 Confirm.BackgroundColor3 = Dark
 Confirm.Visible = false
+Confirm.Active = true
+Confirm.ZIndex = 20
 Confirm.Parent = Gui
 
 Corner(Confirm)
@@ -291,6 +362,7 @@ Yes.Text = "YES"
 Yes.TextColor3 = Color3.new(1,1,1)
 Yes.Font = Enum.Font.GothamBold
 Yes.TextSize = 13
+Yes.ZIndex = 22
 Yes.Parent = Confirm
 Corner(Yes)
 
@@ -302,6 +374,7 @@ No.Text = "NO"
 No.TextColor3 = Color3.new(1,1,1)
 No.Font = Enum.Font.GothamBold
 No.TextSize = 13
+No.ZIndex = 22
 No.Parent = Confirm
 Corner(No)
 
@@ -325,6 +398,7 @@ local Grid = Instance.new("Frame")
 Grid.Size = UDim2.fromOffset(588,100)
 Grid.Position = UDim2.fromOffset(16,60)
 Grid.BackgroundTransparency = 1
+Grid.ZIndex = 7
 Grid.Parent = Main
 
 --========================================
@@ -336,6 +410,7 @@ SpeedSliderHolder.Size = UDim2.fromOffset(286,52)
 SpeedSliderHolder.Position = UDim2.fromOffset(16,174)
 SpeedSliderHolder.BackgroundTransparency = 1
 SpeedSliderHolder.Visible = false
+SpeedSliderHolder.ZIndex = 7
 SpeedSliderHolder.Parent = Main
 
 local SpeedLabel = Label(SpeedSliderHolder,"WALKSPEED: 16",0,0,286,20,12,nil,Enum.TextXAlignment.Left)
@@ -344,12 +419,14 @@ local Bar = Instance.new("Frame")
 Bar.Size = UDim2.fromOffset(286,10)
 Bar.Position = UDim2.fromOffset(0,28)
 Bar.BackgroundColor3 = Panel
+Bar.ZIndex = 8
 Bar.Parent = SpeedSliderHolder
 Corner(Bar)
 
 local Fill = Instance.new("Frame")
 Fill.Size = UDim2.new(16/200,0,1,0)
 Fill.BackgroundColor3 = Purple
+Fill.ZIndex = 9
 Fill.Parent = Bar
 Corner(Fill)
 
@@ -357,6 +434,7 @@ local Knob = Instance.new("Frame")
 Knob.Size = UDim2.fromOffset(16,16)
 Knob.Position = UDim2.new(16/200,-8,0.5,-8)
 Knob.BackgroundColor3 = Color3.new(1,1,1)
+Knob.ZIndex = 10
 Knob.Parent = Bar
 Corner(Knob)
 
@@ -430,6 +508,7 @@ FlySliderHolder.Size = UDim2.fromOffset(286,52)
 FlySliderHolder.Position = UDim2.fromOffset(318,174)
 FlySliderHolder.BackgroundTransparency = 1
 FlySliderHolder.Visible = false
+FlySliderHolder.ZIndex = 7
 FlySliderHolder.Parent = Main
 
 local FlySpeedLabel = Label(FlySliderHolder,"FLY SPEED: 50",0,0,286,20,12,nil,Enum.TextXAlignment.Left)
@@ -438,12 +517,14 @@ local FlyBar = Instance.new("Frame")
 FlyBar.Size = UDim2.fromOffset(286,10)
 FlyBar.Position = UDim2.fromOffset(0,28)
 FlyBar.BackgroundColor3 = Panel
+FlyBar.ZIndex = 8
 FlyBar.Parent = FlySliderHolder
 Corner(FlyBar)
 
 local FlyFill = Instance.new("Frame")
 FlyFill.Size = UDim2.new(50/200,0,1,0)
 FlyFill.BackgroundColor3 = Purple
+FlyFill.ZIndex = 9
 FlyFill.Parent = FlyBar
 Corner(FlyFill)
 
@@ -451,25 +532,18 @@ local FlyKnob = Instance.new("Frame")
 FlyKnob.Size = UDim2.fromOffset(16,16)
 FlyKnob.Position = UDim2.new(50/200,-8,0.5,-8)
 FlyKnob.BackgroundColor3 = Color3.new(1,1,1)
+FlyKnob.ZIndex = 10
 FlyKnob.Parent = FlyBar
 Corner(FlyKnob)
 
 local FlyDragging = false
 
 local function StopFly()
+	FlyVertical = 0
+	FlyPad.Visible = false
 	if FlyBV then
 		FlyBV:Destroy()
 		FlyBV = nil
-	end
-	if FlyBG then
-		FlyBG:Destroy()
-		FlyBG = nil
-	end
-	local char = Player.Character
-	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	if hum then
-		hum.PlatformStand = false
-		hum.AutoRotate = SavedAutoRotate
 	end
 end
 
@@ -477,34 +551,15 @@ local function StartFly()
 	StopFly()
 	local char = Player.Character
 	local root = char and char:FindFirstChild("HumanoidRootPart")
-	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	if not root or not hum then return end
+	if not root then return end
 
-	SavedAutoRotate = hum.AutoRotate
-	hum.AutoRotate = false
+	FlyPad.Visible = true
 
 	FlyBV = Instance.new("BodyVelocity")
 	FlyBV.Name = "KirillFlyVelocity"
 	FlyBV.MaxForce = Vector3.new(1e6,1e6,1e6)
 	FlyBV.Velocity = Vector3.zero
 	FlyBV.Parent = root
-
-	local cam = workspace.CurrentCamera
-	local look = cam and cam.CFrame.LookVector or root.CFrame.LookVector
-	local flatLook = Vector3.new(look.X, 0, look.Z)
-	if flatLook.Magnitude < 0.001 then
-		flatLook = Vector3.new(0, 0, -1)
-	else
-		flatLook = flatLook.Unit
-	end
-
-	FlyBG = Instance.new("BodyGyro")
-	FlyBG.Name = "KirillFlyGyro"
-	FlyBG.MaxTorque = Vector3.new(1e6,1e6,1e6)
-	FlyBG.P = 12000
-	FlyBG.D = 600
-	FlyBG.CFrame = CFrame.lookAt(root.Position, root.Position + flatLook)
-	FlyBG.Parent = root
 end
 
 local function SetFlySpeed(x)
@@ -944,6 +999,7 @@ Button(KeyFrame,"UNLOCK HUB",278,76,146,38,function()
 		Main.Visible = true
 		SpeedSliderHolder.Visible = SpeedEnabled
 		FlySliderHolder.Visible = FlyEnabled
+		FlyPad.Visible = FlyEnabled
 
 		UpdateESP()
 		UpdateNames()
@@ -986,67 +1042,42 @@ RunService.Heartbeat:Connect(function()
 		local cam = workspace.CurrentCamera
 
 		if root and hum and cam then
-			if not FlyBV or not FlyBG or FlyBV.Parent ~= root or FlyBG.Parent ~= root then
+			if not FlyBV or FlyBV.Parent ~= root then
 				StartFly()
 			end
 
-			hum.AutoRotate = false
-
-			local camCF = cam.CFrame
-			local camLook = camCF.LookVector
-			local camRight = camCF.RightVector
-			local dir = Vector3.zero
-
 			local moveDir = hum.MoveDirection
-			if moveDir.Magnitude > 0.05 then
-				local flatLook = Vector3.new(camLook.X, 0, camLook.Z)
-				if flatLook.Magnitude > 0.001 then
-					flatLook = flatLook.Unit
-				else
-					flatLook = Vector3.new(0, 0, -1)
-				end
-				local flatRight = Vector3.new(camRight.X, 0, camRight.Z)
-				if flatRight.Magnitude > 0.001 then
-					flatRight = flatRight.Unit
-				else
-					flatRight = Vector3.new(1, 0, 0)
-				end
+			local vel = Vector3.zero
 
-				local forwardAmt = moveDir:Dot(flatLook)
-				local rightAmt = moveDir:Dot(flatRight)
-				dir = (camLook * forwardAmt) + (flatRight * rightAmt)
+			if moveDir.Magnitude > 0.05 then
+				vel = moveDir.Unit * FlySpeed
 			end
 
 			if UIS.KeyboardEnabled and not UIS:GetFocusedTextBox() then
-				local forwardKey = (UIS:IsKeyDown(Enum.KeyCode.W) and 1 or 0) - (UIS:IsKeyDown(Enum.KeyCode.S) and 1 or 0)
-				local rightKey = (UIS:IsKeyDown(Enum.KeyCode.D) and 1 or 0) - (UIS:IsKeyDown(Enum.KeyCode.A) and 1 or 0)
-				local upKey = ((UIS:IsKeyDown(Enum.KeyCode.Space) or UIS:IsKeyDown(Enum.KeyCode.E)) and 1 or 0)
-					- ((UIS:IsKeyDown(Enum.KeyCode.LeftControl) or UIS:IsKeyDown(Enum.KeyCode.Q)) and 1 or 0)
-
-				if forwardKey ~= 0 or rightKey ~= 0 or upKey ~= 0 then
-					dir = (camLook * forwardKey) + (camRight * rightKey) + Vector3.new(0, upKey, 0)
+				local forward = (UIS:IsKeyDown(Enum.KeyCode.W) and 1 or 0) - (UIS:IsKeyDown(Enum.KeyCode.S) and 1 or 0)
+				local right = (UIS:IsKeyDown(Enum.KeyCode.D) and 1 or 0) - (UIS:IsKeyDown(Enum.KeyCode.A) and 1 or 0)
+				local camLook = cam.CFrame.LookVector
+				local camRight = cam.CFrame.RightVector
+				local flatLook = Vector3.new(camLook.X, 0, camLook.Z)
+				if flatLook.Magnitude > 0.001 then flatLook = flatLook.Unit end
+				local keyDir = (flatLook * forward) + (camRight * right)
+				if keyDir.Magnitude > 0.01 then
+					vel = keyDir.Unit * FlySpeed
 				end
 			end
 
-			if dir.Magnitude > 0.01 then
-				FlyBV.Velocity = dir.Unit * FlySpeed
-			else
-				FlyBV.Velocity = Vector3.zero
-			end
-
-			-- Поворачиваем персонажа туда, куда смотрит камера (с мягким наклоном по вертикали при полёте)
-			local targetLook = camLook
-			if dir.Magnitude > 0.05 then
-				local moveUnit = dir.Unit
-				targetLook = Vector3.new(camLook.X, moveUnit.Y * 0.45, camLook.Z)
-				if targetLook.Magnitude < 0.001 then
-					targetLook = camLook
-				else
-					targetLook = targetLook.Unit
+			local vDir = FlyVertical
+			if UIS.KeyboardEnabled and not UIS:GetFocusedTextBox() then
+				if UIS:IsKeyDown(Enum.KeyCode.Space) or UIS:IsKeyDown(Enum.KeyCode.E) then
+					vDir = 1
+				elseif UIS:IsKeyDown(Enum.KeyCode.LeftControl) or UIS:IsKeyDown(Enum.KeyCode.Q) then
+					vDir = -1
 				end
 			end
 
-			FlyBG.CFrame = CFrame.lookAt(root.Position, root.Position + targetLook)
+			vel = Vector3.new(vel.X, vDir * FlySpeed, vel.Z)
+			FlyBV.Velocity = vel
+			FlyPadInfo.Text = vDir > 0 and "UP" or (vDir < 0 and "DOWN" or "HOLD")
 		end
 	end
 end)
@@ -1072,4 +1103,4 @@ RunService.RenderStepped:Connect(function()
 	end
 end)
 
-print("KIRILL HUB V6.4 LOADED")
+print("KIRILL HUB V6.6 LOADED")

@@ -1,9 +1,9 @@
 --========================================
---          KIRILL HUB V6.2
+--          KIRILL HUB V6.3
 --          KIRILL SCRIPTS
 --========================================
 
-local VERSION = "V6.2"
+local VERSION = "V6.3"
 local KEY = "kirilldisplay7"
 
 local Players = game:GetService("Players")
@@ -78,7 +78,7 @@ Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 Gui.Parent = PlayerGui
 
 local function Corner(obj,r)
-	local c = Instance.new("UICornner")
+	local c = Instance.new("UICorner")
 	c.CornerRadius = UDim.new(0,r or 10)
 	c.Parent = obj
 end
@@ -478,8 +478,6 @@ local function StartFly()
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if not root or not hum then return end
 
-	hum.PlatformStand = true
-
 	FlyBV = Instance.new("BodyVelocity")
 	FlyBV.Name = "KirillFlyVelocity"
 	FlyBV.MaxForce = Vector3.new(1e6,1e6,1e6)
@@ -489,9 +487,9 @@ local function StartFly()
 	FlyBG = Instance.new("BodyGyro")
 	FlyBG.Name = "KirillFlyGyro"
 	FlyBG.MaxTorque = Vector3.new(1e6,1e6,1e6)
-	FlyBG.P = 5000
-	FlyBG.D = 500
-	FlyBG.CFrame = root.CFrame
+	FlyBG.P = 6000
+	FlyBG.D = 450
+	FlyBG.CFrame = workspace.CurrentCamera and workspace.CurrentCamera.CFrame or root.CFrame
 	FlyBG.Parent = root
 end
 
@@ -978,28 +976,42 @@ RunService.Heartbeat:Connect(function()
 				StartFly()
 			end
 
-			local moveDir = hum.MoveDirection
+			local camCF = cam.CFrame
+			local camLook = camCF.LookVector
+			local camRight = camCF.RightVector
 			local dir = Vector3.zero
 
-			if UIS.KeyboardEnabled and not UIS:GetFocusedTextBox() then
-				local forward = (UIS:IsKeyDown(Enum.KeyCode.W) and 1 or 0) - (UIS:IsKeyDown(Enum.KeyCode.S) and 1 or 0)
-				local right = (UIS:IsKeyDown(Enum.KeyCode.D) and 1 or 0) - (UIS:IsKeyDown(Enum.KeyCode.A) and 1 or 0)
-				local up = ((UIS:IsKeyDown(Enum.KeyCode.Space) or UIS:IsKeyDown(Enum.KeyCode.E)) and 1 or 0)
-					- ((UIS:IsKeyDown(Enum.KeyCode.LeftControl) or UIS:IsKeyDown(Enum.KeyCode.Q)) and 1 or 0)
+			-- Мобильный джойстик: переводим движение относительно камеры в 3D-вектор взгляда
+			local moveDir = hum.MoveDirection
+			if moveDir.Magnitude > 0.05 then
+				local flatLook = Vector3.new(camLook.X, 0, camLook.Z)
+				if flatLook.Magnitude > 0.001 then
+					flatLook = flatLook.Unit
+				else
+					flatLook = Vector3.new(0, 0, -1)
+				end
+				local flatRight = Vector3.new(camRight.X, 0, camRight.Z)
+				if flatRight.Magnitude > 0.001 then
+					flatRight = flatRight.Unit
+				else
+					flatRight = Vector3.new(1, 0, 0)
+				end
 
-				local camLook = cam.CFrame.LookVector
-				local camRight = cam.CFrame.RightVector
-				dir = (camLook * forward) + (camRight * right) + Vector3.new(0, up, 0)
+				local forwardAmt = moveDir:Dot(flatLook)
+				local rightAmt = moveDir:Dot(flatRight)
+				dir = (camLook * forwardAmt) + (flatRight * rightAmt)
 			end
 
-			-- Поддержка мобильного джойстика / аналогового движения
-			if dir.Magnitude < 0.05 and moveDir.Magnitude > 0.05 then
-				local lookFlat = Vector3.new(cam.CFrame.LookVector.X, 0, cam.CFrame.LookVector.Z)
-				local forwardAmount = 0
-				if lookFlat.Magnitude > 0.01 then
-					forwardAmount = moveDir:Dot(lookFlat.Unit)
+			-- Клавиатура (ПК): W/A/S/D строго по камере + Space/E вверх, Q/Ctrl вниз
+			if UIS.KeyboardEnabled and not UIS:GetFocusedTextBox() then
+				local forwardKey = (UIS:IsKeyDown(Enum.KeyCode.W) and 1 or 0) - (UIS:IsKeyDown(Enum.KeyCode.S) and 1 or 0)
+				local rightKey = (UIS:IsKeyDown(Enum.KeyCode.D) and 1 or 0) - (UIS:IsKeyDown(Enum.KeyCode.A) and 1 or 0)
+				local upKey = ((UIS:IsKeyDown(Enum.KeyCode.Space) or UIS:IsKeyDown(Enum.KeyCode.E)) and 1 or 0)
+					- ((UIS:IsKeyDown(Enum.KeyCode.LeftControl) or UIS:IsKeyDown(Enum.KeyCode.Q)) and 1 or 0)
+
+				if forwardKey ~= 0 or rightKey ~= 0 or upKey ~= 0 then
+					dir = (camLook * forwardKey) + (camRight * rightKey) + Vector3.new(0, upKey, 0)
 				end
-				dir = moveDir + Vector3.new(0, cam.CFrame.LookVector.Y * forwardAmount * 0.75, 0)
 			end
 
 			if dir.Magnitude > 0.01 then
@@ -1008,7 +1020,7 @@ RunService.Heartbeat:Connect(function()
 				FlyBV.Velocity = Vector3.zero
 			end
 
-			FlyBG.CFrame = CFrame.lookAt(root.Position, root.Position + cam.CFrame.LookVector)
+			FlyBG.CFrame = CFrame.lookAt(root.Position, root.Position + camLook)
 		end
 	end
 end)
@@ -1034,4 +1046,4 @@ RunService.RenderStepped:Connect(function()
 	end
 end)
 
-print("KIRILL HUB V6.2 LOADED")
+print("KIRILL HUB V6.3 LOADED")

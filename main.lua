@@ -28,7 +28,6 @@ local Speed = 16
 local FlyEnabled = false
 local FlySpeed = 50
 local FlyBV = nil
-local FlyVertical = 0
 
 local NameObjects = {}
 local ESPObjects = {}
@@ -272,57 +271,6 @@ FloatButton.MouseButton1Click:Connect(function()
 end)
 
 --========================================
--- FLY PAD (UP / DOWN)
---========================================
-
-local FlyPad = Instance.new("Frame")
-FlyPad.Size = UDim2.fromOffset(156,64)
-FlyPad.Position = UDim2.new(0,18,0.5,32)
-FlyPad.BackgroundColor3 = Dark
-FlyPad.BackgroundTransparency = 0.1
-FlyPad.Visible = false
-FlyPad.Active = true
-FlyPad.ZIndex = 12
-FlyPad.Parent = Gui
-Corner(FlyPad,10)
-Stroke(FlyPad,Purple,1.5)
-
-local function MakeFlyPadBtn(text,x,y,w,h,bg,dirVal)
-	local b = Instance.new("TextButton")
-	b.Size = UDim2.fromOffset(w,h)
-	b.Position = UDim2.fromOffset(x,y)
-	b.BackgroundColor3 = bg
-	b.Text = text
-	b.TextColor3 = Color3.new(1,1,1)
-	b.Font = Enum.Font.GothamBold
-	b.TextSize = 12
-	b.Active = true
-	b.ZIndex = 14
-	b.Parent = FlyPad
-	Corner(b,6)
-
-	b.InputBegan:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseButton1
-			or input.UserInputType == Enum.UserInputType.Touch then
-			FlyVertical = dirVal
-		end
-	end)
-	return b
-end
-
-MakeFlyPadBtn("UP",6,6,54,24,Color3.fromRGB(0,180,220),1)
-MakeFlyPadBtn("DOWN",6,34,54,24,Color3.fromRGB(160,180,200),-1)
-
-local FlyPadInfo = Label(FlyPad,"FLY PAD",66,18,84,28,12,Color3.fromRGB(220,215,245))
-
-UIS.InputEnded:Connect(function(input)
-	if input.UserInputType == Enum.UserInputType.MouseButton1
-		or input.UserInputType == Enum.UserInputType.Touch then
-		FlyVertical = 0
-	end
-end)
-
---========================================
 -- WINDOW CONTROLS
 --========================================
 
@@ -539,8 +487,6 @@ Corner(FlyKnob)
 local FlyDragging = false
 
 local function StopFly()
-	FlyVertical = 0
-	FlyPad.Visible = false
 	if FlyBV then
 		FlyBV:Destroy()
 		FlyBV = nil
@@ -552,8 +498,6 @@ local function StartFly()
 	local char = Player.Character
 	local root = char and char:FindFirstChild("HumanoidRootPart")
 	if not root then return end
-
-	FlyPad.Visible = true
 
 	FlyBV = Instance.new("BodyVelocity")
 	FlyBV.Name = "KirillFlyVelocity"
@@ -999,7 +943,6 @@ Button(KeyFrame,"UNLOCK HUB",278,76,146,38,function()
 		Main.Visible = true
 		SpeedSliderHolder.Visible = SpeedEnabled
 		FlySliderHolder.Visible = FlyEnabled
-		FlyPad.Visible = FlyEnabled
 
 		UpdateESP()
 		UpdateNames()
@@ -1066,7 +1009,7 @@ RunService.Heartbeat:Connect(function()
 				end
 			end
 
-			local vDir = FlyVertical
+			local vDir = 0
 			if UIS.KeyboardEnabled and not UIS:GetFocusedTextBox() then
 				if UIS:IsKeyDown(Enum.KeyCode.Space) or UIS:IsKeyDown(Enum.KeyCode.E) then
 					vDir = 1
@@ -1077,7 +1020,6 @@ RunService.Heartbeat:Connect(function()
 
 			vel = Vector3.new(vel.X, vDir * FlySpeed, vel.Z)
 			FlyBV.Velocity = vel
-			FlyPadInfo.Text = vDir > 0 and "UP" or (vDir < 0 and "DOWN" or "HOLD")
 		end
 	end
 end)

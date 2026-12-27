@@ -1,9 +1,9 @@
 --========================================
---          KIRILL HUB V6.5
+--          KIRILL HUB V6.6
 --          KIRILL SCRIPTS
 --========================================
 
-local VERSION = "V6.5"
+local VERSION = "V6.6"
 local KEY = "kirilldisplay7"
 
 local Players = game:GetService("Players")
@@ -37,6 +37,7 @@ local TrackerObjects = {}
 local HitboxObjects = {}
 local HitboxConnections = {}
 local SavedCanCollide = {}
+local SpeedConn = nil
 
 local BodyPartNames = {
 	Head = true,
@@ -321,6 +322,10 @@ No.MouseButton1Click:Connect(function()
 end)
 
 Yes.MouseButton1Click:Connect(function()
+	if SpeedConn then
+		SpeedConn:Disconnect()
+		SpeedConn = nil
+	end
 	Gui:Destroy()
 end)
 
@@ -368,13 +373,31 @@ Knob.Parent = Bar
 Corner(Knob)
 
 local Dragging = false
+local ApplyingSpeed = false
 
 local function ApplySpeed()
 	local character = Player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not humanoid then return end
 
-	if humanoid then
-		humanoid.WalkSpeed = SpeedEnabled and Speed or 16
+	if SpeedConn then
+		SpeedConn:Disconnect()
+		SpeedConn = nil
+	end
+
+	ApplyingSpeed = true
+	humanoid.WalkSpeed = SpeedEnabled and Speed or 16
+	ApplyingSpeed = false
+
+	if SpeedEnabled then
+		SpeedConn = humanoid:GetPropertyChangedSignal("WalkSpeed"):Connect(function()
+			if not SpeedEnabled or ApplyingSpeed then return end
+			if humanoid.WalkSpeed ~= Speed then
+				ApplyingSpeed = true
+				humanoid.WalkSpeed = Speed
+				ApplyingSpeed = false
+			end
+		end)
 	end
 end
 
@@ -1065,4 +1088,4 @@ RunService.RenderStepped:Connect(function()
 	end
 end)
 
-print("KIRILL HUB V6.5 LOADED")
+print("KIRILL HUB V6.6 LOADED")

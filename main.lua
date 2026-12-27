@@ -1,5 +1,5 @@
 --========================================
---          KIRILL HUB V5.5
+--          KIRILL HUB V5.6
 --          KIRILL SCRIPTS
 --========================================
 
@@ -65,6 +65,7 @@ local BodyPartNames = {
 local Gui = Instance.new("ScreenGui")
 Gui.Name = "KirillHub"
 Gui.ResetOnSpawn = false
+Gui.IgnoreGuiInset = true
 Gui.Parent = Player:WaitForChild("PlayerGui")
 
 local function Corner(obj,r)
@@ -82,8 +83,8 @@ end
 
 local function Label(parent,text,y,height,size,color)
 	local l = Instance.new("TextLabel")
-	l.Size = UDim2.new(1,-24,0,height or 30)
-	l.Position = UDim2.fromOffset(12,y)
+	l.Size = UDim2.new(1,-20,0,height or 30)
+	l.Position = UDim2.fromOffset(10,y)
 	l.BackgroundTransparency = 1
 	l.Text = text
 	l.TextColor3 = color or Color3.new(1,1,1)
@@ -111,29 +112,32 @@ local function Button(parent,text,y,callback,widthScale,height)
 end
 
 --========================================
--- KEY WINDOW (AS ON SCREENSHOT)
+-- PORTRAIT KEY WINDOW
 --========================================
 
 local KeyFrame = Instance.new("Frame")
-KeyFrame.Size = UDim2.fromOffset(380,235)
-KeyFrame.Position = UDim2.new(0.5,-190,0.5,-117)
+KeyFrame.Size = UDim2.fromOffset(250,360)
+KeyFrame.Position = UDim2.new(0.5,-125,0.5,-180)
 KeyFrame.BackgroundColor3 = Dark
 KeyFrame.Parent = Gui
 
-Corner(KeyFrame,14)
+Corner(KeyFrame,16)
 Stroke(KeyFrame,Purple,2)
 
-Label(KeyFrame,"KIRILL HUB",16,30,15)
-Label(KeyFrame,"KIRILL SCRIPTS • V5.5",46,24,13,Color3.fromRGB(230,225,245))
+local KeyScale = Instance.new("UIScale")
+KeyScale.Parent = KeyFrame
+
+Label(KeyFrame,"KIRILL HUB",26,34,17)
+Label(KeyFrame,"KIRILL SCRIPTS • V5.6",60,24,12,Color3.fromRGB(220,215,240))
 
 local KeyBox = Instance.new("TextBox")
-KeyBox.Size = UDim2.new(0.86,0,0,40)
-KeyBox.Position = UDim2.new(0.07,0,0,86)
+KeyBox.Size = UDim2.new(0.84,0,0,42)
+KeyBox.Position = UDim2.new(0.08,0,0,122)
 KeyBox.PlaceholderText = "Enter access key..."
 KeyBox.Text = ""
 KeyBox.ClearTextOnFocus = false
 KeyBox.BackgroundColor3 = Panel
-KeyBox.TextColor3 = Color3.fromRGB(210,205,225)
+KeyBox.TextColor3 = Color3.fromRGB(220,215,235)
 KeyBox.PlaceholderColor3 = Color3.fromRGB(165,160,185)
 KeyBox.Font = Enum.Font.GothamMedium
 KeyBox.TextSize = 14
@@ -141,35 +145,55 @@ KeyBox.Parent = KeyFrame
 Corner(KeyBox,10)
 Stroke(KeyBox,Purple,1)
 
-local Status = Label(KeyFrame,"WAITING FOR KEY...",188,24,12,Color3.fromRGB(220,215,235))
+local Status = Label(KeyFrame,"WAITING FOR KEY...",250,28,12,Color3.fromRGB(220,215,235))
 
 --========================================
--- MAIN WINDOW
+-- PORTRAIT MAIN WINDOW
 --========================================
 
 local Main = Instance.new("Frame")
-Main.Size = UDim2.fromOffset(310,720)
-Main.Position = UDim2.new(0.5,-155,0.5,-360)
+Main.Size = UDim2.fromOffset(265,730)
+Main.Position = UDim2.new(0.5,-132,0.5,-365)
 Main.BackgroundColor3 = Dark
 Main.Visible = false
 Main.Parent = Gui
 
-Corner(Main)
-Stroke(Main)
+Corner(Main,16)
+Stroke(Main,Purple,2)
 
 local MainScale = Instance.new("UIScale")
 MainScale.Parent = Main
 
-Label(Main,"KIRILL HUB",38,35)
-Label(Main,"KIRILL SCRIPTS • V5.5",68,25)
+local UserScale = 1
+local function RefreshPortraitScale()
+	local cam = workspace.CurrentCamera
+	if not cam then return end
+	local vp = cam.ViewportSize
+	local fitY = (vp.Y * 0.92) / 730
+	local fitX = (vp.X * 0.92) / 265
+	local autoScale = math.clamp(math.min(fitX, fitY), 0.55, 1.15)
+	MainScale.Scale = autoScale * UserScale
+
+	local keyFitY = (vp.Y * 0.85) / 360
+	local keyFitX = (vp.X * 0.88) / 250
+	KeyScale.Scale = math.clamp(math.min(keyFitX, keyFitY), 0.6, 1.15)
+end
+
+RefreshPortraitScale()
+if workspace.CurrentCamera then
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(RefreshPortraitScale)
+end
+
+Label(Main,"KIRILL HUB",38,34,16)
+Label(Main,"KIRILL SCRIPTS • V5.6",68,24,12,Color3.fromRGB(220,215,240))
 
 --========================================
 -- THREE DOTS
 --========================================
 
 local Dots = Instance.new("Frame")
-Dots.Size = UDim2.fromOffset(100,28)
-Dots.Position = UDim2.new(1,-108,0,5)
+Dots.Size = UDim2.fromOffset(96,28)
+Dots.Position = UDim2.new(1,-104,0,6)
 Dots.BackgroundTransparency = 1
 Dots.Parent = Main
 
@@ -185,8 +209,8 @@ local function MakeDot(color,x)
 end
 
 local GreenDot = MakeDot(Color3.fromRGB(0,220,80),0)
-local YellowDot = MakeDot(Color3.fromRGB(255,210,0),35)
-local RedDot = MakeDot(Color3.fromRGB(255,40,40),70)
+local YellowDot = MakeDot(Color3.fromRGB(255,210,0),34)
+local RedDot = MakeDot(Color3.fromRGB(255,40,40),68)
 
 --========================================
 -- FLOATING BUTTON
@@ -194,7 +218,7 @@ local RedDot = MakeDot(Color3.fromRGB(255,40,40),70)
 
 local FloatButton = Instance.new("TextButton")
 FloatButton.Size = UDim2.fromOffset(115,45)
-FloatButton.Position = UDim2.new(0,20,0.5,0)
+FloatButton.Position = UDim2.new(0,16,0.5,0)
 FloatButton.BackgroundColor3 = Dark
 FloatButton.Text = "KIRILL HUB"
 FloatButton.TextColor3 = Color3.new(1,1,1)
@@ -219,7 +243,8 @@ local Small = false
 
 GreenDot.MouseButton1Click:Connect(function()
 	Small = not Small
-	MainScale.Scale = Small and 0.75 or 1
+	UserScale = Small and 0.78 or 1
+	RefreshPortraitScale()
 end)
 
 YellowDot.MouseButton1Click:Connect(function()
@@ -228,8 +253,8 @@ YellowDot.MouseButton1Click:Connect(function()
 end)
 
 local Confirm = Instance.new("Frame")
-Confirm.Size = UDim2.fromOffset(270,150)
-Confirm.Position = UDim2.new(0.5,-135,0.5,-75)
+Confirm.Size = UDim2.fromOffset(250,150)
+Confirm.Position = UDim2.new(0.5,-125,0.5,-75)
 Confirm.BackgroundColor3 = Dark
 Confirm.Visible = false
 Confirm.Parent = Gui
@@ -238,23 +263,27 @@ Corner(Confirm)
 Stroke(Confirm,Red)
 
 Label(Confirm,"CLOSE KIRILL HUB?",12,30)
-Label(Confirm,"Are you sure you want to close?",45,30)
+Label(Confirm,"Are you sure you want to close?",45,30,12)
 
 local Yes = Instance.new("TextButton")
-Yes.Size = UDim2.fromOffset(100,35)
-Yes.Position = UDim2.fromOffset(20,95)
+Yes.Size = UDim2.fromOffset(96,35)
+Yes.Position = UDim2.fromOffset(18,95)
 Yes.BackgroundColor3 = Color3.fromRGB(180,25,35)
 Yes.Text = "YES"
 Yes.TextColor3 = Color3.new(1,1,1)
+Yes.Font = Enum.Font.GothamBold
+Yes.TextSize = 13
 Yes.Parent = Confirm
 Corner(Yes)
 
 local No = Instance.new("TextButton")
-No.Size = UDim2.fromOffset(100,35)
-No.Position = UDim2.fromOffset(150,95)
+No.Size = UDim2.fromOffset(96,35)
+No.Position = UDim2.fromOffset(136,95)
 No.BackgroundColor3 = Panel
 No.Text = "NO"
 No.TextColor3 = Color3.new(1,1,1)
+No.Font = Enum.Font.GothamBold
+No.TextSize = 13
 No.Parent = Confirm
 Corner(No)
 
@@ -872,7 +901,7 @@ end)
 -- KEY CHECK
 --========================================
 
-Button(KeyFrame,"UNLOCK HUB",136,function()
+Button(KeyFrame,"UNLOCK HUB",184,function()
 	if KeyBox.Text == KEY then
 		KeyFrame.Visible = false
 		Main.Visible = true
@@ -896,7 +925,7 @@ Button(KeyFrame,"UNLOCK HUB",136,function()
 		Status.Text = "INCORRECT KEY!"
 		Status.TextColor3 = Color3.fromRGB(255,70,90)
 	end
-end,0.86,38)
+end,0.84,42)
 
 --========================================
 -- UPDATE LOOP
@@ -924,9 +953,6 @@ RunService.Heartbeat:Connect(function()
 			local vel = Vector3.zero
 
 			if moveDir.Magnitude > 0 then
-				local forward = cam.CFrame.LookVector
-				local right = cam.CFrame.RightVector
-				local dir = (forward * moveDir:Dot(forward) + right * moveDir:Dot(right))
 				if UIS.KeyboardEnabled then
 					local lookDir = cam.CFrame.LookVector
 					local forwardKey = (UIS:IsKeyDown(Enum.KeyCode.W) and 1 or 0) - (UIS:IsKeyDown(Enum.KeyCode.S) and 1 or 0)
@@ -952,7 +978,7 @@ end)
 -- FPS COUNTER
 --========================================
 
-local FPSLabel = Label(Main,"FPS: 0",645,25)
+local FPSLabel = Label(Main,"FPS: 0",655,25)
 
 local FPSFrames = 0
 local LastFPSUpdate = os.clock()
@@ -973,5 +999,5 @@ end)
 -- FOOTER
 --========================================
 
-Label(Main,"KIRILL HUB • V5.5",680,25)
-print(" KIRILL HUB V5.5 LOADED")
+Label(Main,"KIRILL HUB • V5.6",690,25)
+print(" KIRILL HUB V5.6 LOADED")

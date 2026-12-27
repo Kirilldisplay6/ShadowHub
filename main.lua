@@ -1,5 +1,5 @@
 --========================================
---          KIRILL HUB V5.7
+--          KIRILL HUB V5.8
 --          KIRILL SCRIPTS
 --========================================
 
@@ -81,43 +81,43 @@ local function Stroke(obj,color,thickness)
 	s.Parent = obj
 end
 
-local function Label(parent,text,y,height,size,color)
+local function Label(parent,text,x,y,w,h,size,color,align)
 	local l = Instance.new("TextLabel")
-	l.Size = UDim2.new(1,-24,0,height or 30)
-	l.Position = UDim2.fromOffset(12,y)
+	l.Size = UDim2.fromOffset(w,h)
+	l.Position = UDim2.fromOffset(x,y)
 	l.BackgroundTransparency = 1
 	l.Text = text
 	l.TextColor3 = color or Color3.new(1,1,1)
 	l.Font = Enum.Font.GothamBold
-	l.TextSize = size or 14
+	l.TextSize = size or 13
+	l.TextXAlignment = align or Enum.TextXAlignment.Center
 	l.Parent = parent
 	return l
 end
 
-local function Button(parent,text,y,callback,widthScale,height)
+local function Button(parent,text,x,y,w,h,callback)
 	local b = Instance.new("TextButton")
-	local w = widthScale or 0.88
-	b.Size = UDim2.new(w,0,0,height or 38)
-	b.Position = UDim2.new((1 - w)/2,0,0,y)
+	b.Size = UDim2.fromOffset(w,h)
+	b.Position = UDim2.fromOffset(x,y)
 	b.BackgroundColor3 = Panel
 	b.Text = text
 	b.TextColor3 = Color3.new(1,1,1)
 	b.Font = Enum.Font.GothamBold
-	b.TextSize = 13
+	b.TextSize = 12
 	b.Parent = parent
-	Corner(b,10)
+	Corner(b,9)
 	Stroke(b,Purple,1.2)
 	b.MouseButton1Click:Connect(callback)
 	return b
 end
 
 --========================================
--- LANDSCAPE KEY WINDOW
+-- HORIZONTAL KEY WINDOW
 --========================================
 
 local KeyFrame = Instance.new("Frame")
-KeyFrame.Size = UDim2.fromOffset(380,235)
-KeyFrame.Position = UDim2.new(0.5,-190,0.5,-117)
+KeyFrame.Size = UDim2.fromOffset(440,185)
+KeyFrame.Position = UDim2.new(0.5,-220,0.5,-92)
 KeyFrame.BackgroundColor3 = Dark
 KeyFrame.Parent = Gui
 
@@ -127,33 +127,33 @@ Stroke(KeyFrame,Purple,2)
 local KeyScale = Instance.new("UIScale")
 KeyScale.Parent = KeyFrame
 
-Label(KeyFrame,"KIRILL HUB",16,30,15)
-Label(KeyFrame,"KIRILL SCRIPTS • V5.7",46,24,13,Color3.fromRGB(230,225,245))
+Label(KeyFrame,"KIRILL HUB",16,12,408,26,16)
+Label(KeyFrame,"KIRILL SCRIPTS • V5.8",16,38,408,20,12,Color3.fromRGB(225,220,240))
 
 local KeyBox = Instance.new("TextBox")
-KeyBox.Size = UDim2.new(0.86,0,0,40)
-KeyBox.Position = UDim2.new(0.07,0,0,86)
+KeyBox.Size = UDim2.fromOffset(250,38)
+KeyBox.Position = UDim2.fromOffset(18,74)
 KeyBox.PlaceholderText = "Enter access key..."
 KeyBox.Text = ""
 KeyBox.ClearTextOnFocus = false
 KeyBox.BackgroundColor3 = Panel
-KeyBox.TextColor3 = Color3.fromRGB(210,205,225)
+KeyBox.TextColor3 = Color3.fromRGB(220,215,235)
 KeyBox.PlaceholderColor3 = Color3.fromRGB(165,160,185)
 KeyBox.Font = Enum.Font.GothamMedium
-KeyBox.TextSize = 14
+KeyBox.TextSize = 13
 KeyBox.Parent = KeyFrame
-Corner(KeyBox,10)
+Corner(KeyBox,9)
 Stroke(KeyBox,Purple,1)
 
-local Status = Label(KeyFrame,"WAITING FOR KEY...",188,24,12,Color3.fromRGB(220,215,235))
+local Status = Label(KeyFrame,"WAITING FOR KEY...",18,136,404,24,12,Color3.fromRGB(220,215,235))
 
 --========================================
--- LANDSCAPE MAIN WINDOW
+-- HORIZONTAL MAIN WINDOW
 --========================================
 
 local Main = Instance.new("Frame")
-Main.Size = UDim2.fromOffset(540,340)
-Main.Position = UDim2.new(0.5,-270,0.5,-170)
+Main.Size = UDim2.fromOffset(620,275)
+Main.Position = UDim2.new(0.5,-310,0.5,-137)
 Main.BackgroundColor3 = Dark
 Main.Visible = false
 Main.Parent = Gui
@@ -165,26 +165,26 @@ local MainScale = Instance.new("UIScale")
 MainScale.Parent = Main
 
 local UserScale = 1
-local function RefreshLandscapeScale()
+local function RefreshHorizontalScale()
 	local cam = workspace.CurrentCamera
 	if not cam then return end
 	local vp = cam.ViewportSize
-	local fitX = (vp.X * 0.92) / 540
-	local fitY = (vp.Y * 0.90) / 340
-	MainScale.Scale = math.clamp(math.min(fitX, fitY), 0.55, 1.2) * UserScale
+	local fitX = (vp.X * 0.94) / 620
+	local fitY = (vp.Y * 0.88) / 275
+	MainScale.Scale = math.clamp(math.min(fitX, fitY), 0.5, 1.25) * UserScale
 
-	local keyFitX = (vp.X * 0.90) / 380
-	local keyFitY = (vp.Y * 0.85) / 235
-	KeyScale.Scale = math.clamp(math.min(keyFitX, keyFitY), 0.6, 1.2)
+	local keyFitX = (vp.X * 0.92) / 440
+	local keyFitY = (vp.Y * 0.82) / 185
+	KeyScale.Scale = math.clamp(math.min(keyFitX, keyFitY), 0.55, 1.25)
 end
 
-RefreshLandscapeScale()
+RefreshHorizontalScale()
 if workspace.CurrentCamera then
-	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(RefreshLandscapeScale)
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(RefreshHorizontalScale)
 end
 
-Label(Main,"KIRILL HUB",14,28,15)
-Label(Main,"KIRILL SCRIPTS • V5.7",38,20,12,Color3.fromRGB(220,215,240))
+Label(Main,"KIRILL HUB • V5.8",16,10,250,24,15,nil,Enum.TextXAlignment.Left)
+Label(Main,"KIRILL SCRIPTS",16,32,250,18,11,Color3.fromRGB(215,210,235),Enum.TextXAlignment.Left)
 
 --========================================
 -- THREE DOTS
@@ -192,7 +192,7 @@ Label(Main,"KIRILL SCRIPTS • V5.7",38,20,12,Color3.fromRGB(220,215,240))
 
 local Dots = Instance.new("Frame")
 Dots.Size = UDim2.fromOffset(100,28)
-Dots.Position = UDim2.new(1,-108,0,6)
+Dots.Position = UDim2.new(1,-112,0,10)
 Dots.BackgroundTransparency = 1
 Dots.Parent = Main
 
@@ -216,8 +216,8 @@ local RedDot = MakeDot(Color3.fromRGB(255,40,40),70)
 --========================================
 
 local FloatButton = Instance.new("TextButton")
-FloatButton.Size = UDim2.fromOffset(115,45)
-FloatButton.Position = UDim2.new(0,18,0.5,-22)
+FloatButton.Size = UDim2.fromOffset(115,42)
+FloatButton.Position = UDim2.new(0,18,0.5,-21)
 FloatButton.BackgroundColor3 = Dark
 FloatButton.Text = "KIRILL HUB"
 FloatButton.TextColor3 = Color3.new(1,1,1)
@@ -243,7 +243,7 @@ local Small = false
 GreenDot.MouseButton1Click:Connect(function()
 	Small = not Small
 	UserScale = Small and 0.78 or 1
-	RefreshLandscapeScale()
+	RefreshHorizontalScale()
 end)
 
 YellowDot.MouseButton1Click:Connect(function()
@@ -252,8 +252,8 @@ YellowDot.MouseButton1Click:Connect(function()
 end)
 
 local Confirm = Instance.new("Frame")
-Confirm.Size = UDim2.fromOffset(270,150)
-Confirm.Position = UDim2.new(0.5,-135,0.5,-75)
+Confirm.Size = UDim2.fromOffset(280,145)
+Confirm.Position = UDim2.new(0.5,-140,0.5,-72)
 Confirm.BackgroundColor3 = Dark
 Confirm.Visible = false
 Confirm.Parent = Gui
@@ -261,12 +261,12 @@ Confirm.Parent = Gui
 Corner(Confirm)
 Stroke(Confirm,Red)
 
-Label(Confirm,"CLOSE KIRILL HUB?",12,30)
-Label(Confirm,"Are you sure you want to close?",45,30)
+Label(Confirm,"CLOSE KIRILL HUB?",10,12,260,28,14)
+Label(Confirm,"Are you sure you want to close?",10,42,260,26,12)
 
 local Yes = Instance.new("TextButton")
-Yes.Size = UDim2.fromOffset(100,35)
-Yes.Position = UDim2.fromOffset(20,95)
+Yes.Size = UDim2.fromOffset(105,34)
+Yes.Position = UDim2.fromOffset(22,94)
 Yes.BackgroundColor3 = Color3.fromRGB(180,25,35)
 Yes.Text = "YES"
 Yes.TextColor3 = Color3.new(1,1,1)
@@ -276,8 +276,8 @@ Yes.Parent = Confirm
 Corner(Yes)
 
 local No = Instance.new("TextButton")
-No.Size = UDim2.fromOffset(100,35)
-No.Position = UDim2.fromOffset(150,95)
+No.Size = UDim2.fromOffset(105,34)
+No.Position = UDim2.fromOffset(153,94)
 No.BackgroundColor3 = Panel
 No.Text = "NO"
 No.TextColor3 = Color3.new(1,1,1)
@@ -299,37 +299,31 @@ Yes.MouseButton1Click:Connect(function()
 end)
 
 --========================================
--- TWO-COLUMN CONTENT AREA
+-- HORIZONTAL BUTTON GRID (3x2)
 --========================================
 
-local LeftCol = Instance.new("Frame")
-LeftCol.Size = UDim2.new(0.48,0,0,225)
-LeftCol.Position = UDim2.fromOffset(12,68)
-LeftCol.BackgroundTransparency = 1
-LeftCol.Parent = Main
-
-local RightCol = Instance.new("Frame")
-RightCol.Size = UDim2.new(0.48,0,0,225)
-RightCol.Position = UDim2.new(0.51,0,0,68)
-RightCol.BackgroundTransparency = 1
-RightCol.Parent = Main
+local Grid = Instance.new("Frame")
+Grid.Size = UDim2.fromOffset(588,100)
+Grid.Position = UDim2.fromOffset(16,60)
+Grid.BackgroundTransparency = 1
+Grid.Parent = Main
 
 --========================================
 -- WALKSPEED BUTTON + SLIDER
 --========================================
 
 local SpeedSliderHolder = Instance.new("Frame")
-SpeedSliderHolder.Size = UDim2.new(1,0,0,50)
-SpeedSliderHolder.Position = UDim2.fromOffset(0,46)
+SpeedSliderHolder.Size = UDim2.fromOffset(286,52)
+SpeedSliderHolder.Position = UDim2.fromOffset(16,174)
 SpeedSliderHolder.BackgroundTransparency = 1
 SpeedSliderHolder.Visible = false
-SpeedSliderHolder.Parent = LeftCol
+SpeedSliderHolder.Parent = Main
 
-local SpeedLabel = Label(SpeedSliderHolder,"WALKSPEED: 16",0,20,12)
+local SpeedLabel = Label(SpeedSliderHolder,"WALKSPEED: 16",0,0,286,20,12,nil,Enum.TextXAlignment.Left)
 
 local Bar = Instance.new("Frame")
-Bar.Size = UDim2.new(0.88,0,0,10)
-Bar.Position = UDim2.new(0.06,0,0,28)
+Bar.Size = UDim2.fromOffset(286,10)
+Bar.Position = UDim2.fromOffset(0,28)
 Bar.BackgroundColor3 = Panel
 Bar.Parent = SpeedSliderHolder
 Corner(Bar)
@@ -376,12 +370,12 @@ local function SetSpeed(x)
 end
 
 local SpeedButton
-SpeedButton = Button(LeftCol,"SPEED: OFF",0,function()
+SpeedButton = Button(Grid,"SPEED: OFF",0,0,188,42,function()
 	SpeedEnabled = not SpeedEnabled
 	SpeedButton.Text = SpeedEnabled and "SPEED: ON" or "SPEED: OFF"
 	SpeedSliderHolder.Visible = SpeedEnabled
 	ApplySpeed()
-end,0.92,36)
+end)
 
 Bar.InputBegan:Connect(function(input)
 	if not SpeedEnabled then return end
@@ -413,17 +407,17 @@ end)
 --========================================
 
 local FlySliderHolder = Instance.new("Frame")
-FlySliderHolder.Size = UDim2.new(1,0,0,50)
-FlySliderHolder.Position = UDim2.fromOffset(0,150)
+FlySliderHolder.Size = UDim2.fromOffset(286,52)
+FlySliderHolder.Position = UDim2.fromOffset(318,174)
 FlySliderHolder.BackgroundTransparency = 1
 FlySliderHolder.Visible = false
-FlySliderHolder.Parent = LeftCol
+FlySliderHolder.Parent = Main
 
-local FlySpeedLabel = Label(FlySliderHolder,"FLY SPEED: 50",0,20,12)
+local FlySpeedLabel = Label(FlySliderHolder,"FLY SPEED: 50",0,0,286,20,12,nil,Enum.TextXAlignment.Left)
 
 local FlyBar = Instance.new("Frame")
-FlyBar.Size = UDim2.new(0.88,0,0,10)
-FlyBar.Position = UDim2.new(0.06,0,0,28)
+FlyBar.Size = UDim2.fromOffset(286,10)
+FlyBar.Position = UDim2.fromOffset(0,28)
 FlyBar.BackgroundColor3 = Panel
 FlyBar.Parent = FlySliderHolder
 Corner(FlyBar)
@@ -494,7 +488,7 @@ local function SetFlySpeed(x)
 end
 
 local FlyButton
-FlyButton = Button(LeftCol,"FLY: OFF",104,function()
+FlyButton = Button(Grid,"FLY: OFF",200,0,188,42,function()
 	FlyEnabled = not FlyEnabled
 	FlyButton.Text = FlyEnabled and "FLY: ON" or "FLY: OFF"
 	FlySliderHolder.Visible = FlyEnabled
@@ -503,7 +497,7 @@ FlyButton = Button(LeftCol,"FLY: OFF",104,function()
 	else
 		StopFly()
 	end
-end,0.92,36)
+end)
 
 FlyBar.InputBegan:Connect(function(input)
 	if not FlyEnabled then return end
@@ -558,7 +552,7 @@ local function ApplyNoclip()
 end
 
 local NoclipButton
-NoclipButton = Button(RightCol,"NOCLIP: OFF",0,function()
+NoclipButton = Button(Grid,"NOCLIP: OFF",400,0,188,42,function()
 	NoclipEnabled = not NoclipEnabled
 	NoclipButton.Text = NoclipEnabled and "NOCLIP: ON" or "NOCLIP: OFF"
 	if NoclipEnabled then
@@ -566,7 +560,7 @@ NoclipButton = Button(RightCol,"NOCLIP: OFF",0,function()
 	else
 		RestoreNoclip()
 	end
-end,0.92,36)
+end)
 
 Player.CharacterAdded:Connect(function()
 	table.clear(SavedCanCollide)
@@ -637,12 +631,11 @@ local function UpdateNames()
 end
 
 local NameButton
-
-NameButton = Button(RightCol,"SHOW NICKNAMES: OFF",46,function()
+NameButton = Button(Grid,"NICKNAMES: OFF",0,54,188,42,function()
 	Names = not Names
-	NameButton.Text = Names and "SHOW NICKNAMES: ON" or "SHOW NICKNAMES: OFF"
+	NameButton.Text = Names and "NICKNAMES: ON" or "NICKNAMES: OFF"
 	UpdateNames()
-end,0.92,36)
+end)
 
 --========================================
 -- RED ESP
@@ -687,12 +680,11 @@ local function UpdateESP()
 end
 
 local ESPButton
-
-ESPButton = Button(RightCol,"RED ESP: OFF",92,function()
+ESPButton = Button(Grid,"RED ESP: OFF",200,54,188,42,function()
 	ESPEnabled = not ESPEnabled
 	ESPButton.Text = ESPEnabled and "RED ESP: ON" or "RED ESP: OFF"
 	UpdateESP()
-end,0.92,36)
+end)
 
 --========================================
 -- PLAYER TRACKER
@@ -767,13 +759,12 @@ local function UpdateTracker()
 end
 
 local TrackerButton
-
-TrackerButton = Button(RightCol,"PLAYER TRACKER: OFF",138,function()
+TrackerButton = Button(Grid,"TRACKER: OFF",400,54,188,42,function()
 	TrackerEnabled = not TrackerEnabled
 
 	TrackerButton.Text = TrackerEnabled
-		and "PLAYER TRACKER: ON"
-		or "PLAYER TRACKER: OFF"
+		and "TRACKER: ON"
+		or "TRACKER: OFF"
 
 	if not TrackerEnabled then
 		for p in pairs(TrackerObjects) do
@@ -782,7 +773,7 @@ TrackerButton = Button(RightCol,"PLAYER TRACKER: OFF",138,function()
 	else
 		UpdateTracker()
 	end
-end,0.92,36)
+end)
 
 --========================================
 -- HITBOX VIEWER (HEAD, TORSO, ARMS, LEGS)
@@ -864,8 +855,7 @@ local function UpdateHitboxes()
 end
 
 local HitboxButton
-
-HitboxButton = Button(RightCol,"HITBOX VIEWER: OFF",184,function()
+HitboxButton = Button(Main,"HITBOX VIEWER: OFF",16,232,260,30,function()
 	HitboxViewerEnabled = not HitboxViewerEnabled
 
 	HitboxButton.Text = HitboxViewerEnabled
@@ -873,7 +863,7 @@ HitboxButton = Button(RightCol,"HITBOX VIEWER: OFF",184,function()
 		or "HITBOX VIEWER: OFF"
 
 	UpdateHitboxes()
-end,0.92,36)
+end)
 
 --========================================
 -- PLAYER UPDATES
@@ -916,7 +906,7 @@ end)
 -- KEY CHECK
 --========================================
 
-Button(KeyFrame,"UNLOCK HUB",136,function()
+Button(KeyFrame,"UNLOCK HUB",278,74,144,38,function()
 	if KeyBox.Text == KEY then
 		KeyFrame.Visible = false
 		Main.Visible = true
@@ -940,7 +930,7 @@ Button(KeyFrame,"UNLOCK HUB",136,function()
 		Status.Text = "INCORRECT KEY!"
 		Status.TextColor3 = Color3.fromRGB(255,70,90)
 	end
-end,0.86,38)
+end)
 
 --========================================
 -- UPDATE LOOP
@@ -990,14 +980,10 @@ RunService.Heartbeat:Connect(function()
 end)
 
 --========================================
--- FPS COUNTER & FOOTER
+-- FPS COUNTER
 --========================================
 
-local FPSLabel = Label(Main,"FPS: 0",302,24,12,Color3.fromRGB(210,205,235))
-FPSLabel.TextXAlignment = Enum.TextXAlignment.Left
-
-local FooterLabel = Label(Main,"KIRILL HUB • V5.7",302,24,12,Color3.fromRGB(210,205,235))
-FooterLabel.TextXAlignment = Enum.TextXAlignment.Right
+local FPSLabel = Label(Main,"FPS: 0",490,236,114,24,12,Color3.fromRGB(210,205,235),Enum.TextXAlignment.Right)
 
 local FPSFrames = 0
 local LastFPSUpdate = os.clock()
@@ -1014,4 +1000,4 @@ RunService.RenderStepped:Connect(function()
 	end
 end)
 
-print(" KIRILL HUB V5.7 LOADED")
+print(" KIRILL HUB V5.8 LOADED")

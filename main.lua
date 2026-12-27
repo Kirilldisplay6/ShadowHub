@@ -1,5 +1,5 @@
 --========================================
---          KIRILL HUB V5.4
+--          KIRILL HUB V5.5
 --          KIRILL SCRIPTS
 --========================================
 
@@ -8,7 +8,7 @@ local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 
 local Player = Players.LocalPlayer
-local KEY = "joinggkirillscripts"
+local KEY = "kirilldisplay7"
 
 local Purple = Color3.fromRGB(160,90,255)
 local Dark = Color3.fromRGB(15,11,25)
@@ -22,6 +22,11 @@ local HitboxViewerEnabled = false
 local NoclipEnabled = false
 local SpeedEnabled = false
 local Speed = 16
+
+local FlyEnabled = false
+local FlySpeed = 50
+local FlyBV = nil
+local FlyBG = nil
 
 local NameObjects = {}
 local ESPObjects = {}
@@ -119,7 +124,7 @@ Corner(KeyFrame,14)
 Stroke(KeyFrame,Purple,2)
 
 Label(KeyFrame,"KIRILL HUB",16,30,15)
-Label(KeyFrame,"KIRILL SCRIPTS • V5.4",46,24,13,Color3.fromRGB(230,225,245))
+Label(KeyFrame,"KIRILL SCRIPTS • V5.5",46,24,13,Color3.fromRGB(230,225,245))
 
 local KeyBox = Instance.new("TextBox")
 KeyBox.Size = UDim2.new(0.86,0,0,40)
@@ -143,8 +148,8 @@ local Status = Label(KeyFrame,"WAITING FOR KEY...",188,24,12,Color3.fromRGB(220,
 --========================================
 
 local Main = Instance.new("Frame")
-Main.Size = UDim2.fromOffset(310,660)
-Main.Position = UDim2.new(0.5,-155,0.5,-330)
+Main.Size = UDim2.fromOffset(310,720)
+Main.Position = UDim2.new(0.5,-155,0.5,-360)
 Main.BackgroundColor3 = Dark
 Main.Visible = false
 Main.Parent = Gui
@@ -156,7 +161,7 @@ local MainScale = Instance.new("UIScale")
 MainScale.Parent = Main
 
 Label(Main,"KIRILL HUB",38,35)
-Label(Main,"KIRILL SCRIPTS • V5.4",68,25)
+Label(Main,"KIRILL SCRIPTS • V5.5",68,25)
 
 --========================================
 -- THREE DOTS
@@ -360,6 +365,128 @@ UIS.InputEnded:Connect(function(input)
 end)
 
 --========================================
+-- FLY + FLY SPEED SLIDER
+--========================================
+
+local FlySliderHolder = Instance.new("Frame")
+FlySliderHolder.Size = UDim2.new(1,0,0,58)
+FlySliderHolder.Position = UDim2.fromOffset(0,270)
+FlySliderHolder.BackgroundTransparency = 1
+FlySliderHolder.Visible = false
+FlySliderHolder.Parent = Main
+
+local FlySpeedLabel = Label(FlySliderHolder,"FLY SPEED: 50",0,25)
+
+local FlyBar = Instance.new("Frame")
+FlyBar.Size = UDim2.new(0.84,0,0,10)
+FlyBar.Position = UDim2.new(0.08,0,0,34)
+FlyBar.BackgroundColor3 = Panel
+FlyBar.Parent = FlySliderHolder
+Corner(FlyBar)
+
+local FlyFill = Instance.new("Frame")
+FlyFill.Size = UDim2.new(50/200,0,1,0)
+FlyFill.BackgroundColor3 = Purple
+FlyFill.Parent = FlyBar
+Corner(FlyFill)
+
+local FlyKnob = Instance.new("Frame")
+FlyKnob.Size = UDim2.fromOffset(18,18)
+FlyKnob.Position = UDim2.new(50/200,-9,0.5,-9)
+FlyKnob.BackgroundColor3 = Color3.new(1,1,1)
+FlyKnob.Parent = FlyBar
+Corner(FlyKnob)
+
+local FlyDragging = false
+
+local function StopFly()
+	if FlyBV then
+		FlyBV:Destroy()
+		FlyBV = nil
+	end
+	if FlyBG then
+		FlyBG:Destroy()
+		FlyBG = nil
+	end
+	local char = Player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.PlatformStand = false
+	end
+end
+
+local function StartFly()
+	StopFly()
+	local char = Player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not root or not hum then return end
+
+	hum.PlatformStand = true
+
+	FlyBV = Instance.new("BodyVelocity")
+	FlyBV.Name = "KirillFlyVelocity"
+	FlyBV.MaxForce = Vector3.new(1e5,1e5,1e5)
+	FlyBV.Velocity = Vector3.zero
+	FlyBV.Parent = root
+
+	FlyBG = Instance.new("BodyGyro")
+	FlyBG.Name = "KirillFlyGyro"
+	FlyBG.MaxTorque = Vector3.new(1e5,1e5,1e5)
+	FlyBG.P = 3000
+	FlyBG.CFrame = root.CFrame
+	FlyBG.Parent = root
+end
+
+local function SetFlySpeed(x)
+	local percent = math.clamp(
+		(x - FlyBar.AbsolutePosition.X)/FlyBar.AbsoluteSize.X,
+		0,1
+	)
+	FlySpeed = math.clamp(math.floor(percent*200 + 0.5),1,200)
+	FlyFill.Size = UDim2.new(percent,0,1,0)
+	FlyKnob.Position = UDim2.new(percent,-9,0.5,-9)
+	FlySpeedLabel.Text = "FLY SPEED: "..FlySpeed
+end
+
+local FlyButton
+FlyButton = Button(Main,"FLY: OFF",225,function()
+	FlyEnabled = not FlyEnabled
+	FlyButton.Text = FlyEnabled and "FLY: ON" or "FLY: OFF"
+	FlySliderHolder.Visible = FlyEnabled
+	if FlyEnabled then
+		StartFly()
+	else
+		StopFly()
+	end
+end)
+
+FlyBar.InputBegan:Connect(function(input)
+	if not FlyEnabled then return end
+	if input.UserInputType == Enum.UserInputType.MouseButton1
+		or input.UserInputType == Enum.UserInputType.Touch then
+		FlyDragging = true
+		SetFlySpeed(input.Position.X)
+	end
+end)
+
+UIS.InputChanged:Connect(function(input)
+	if FlyDragging and (
+		input.UserInputType == Enum.UserInputType.MouseMovement
+		or input.UserInputType == Enum.UserInputType.Touch
+		) then
+		SetFlySpeed(input.Position.X)
+	end
+end)
+
+UIS.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1
+		or input.UserInputType == Enum.UserInputType.Touch then
+		FlyDragging = false
+	end
+end)
+
+--========================================
 -- NOCLIP
 --========================================
 
@@ -387,7 +514,7 @@ local function ApplyNoclip()
 end
 
 local NoclipButton
-NoclipButton = Button(Main,"NOCLIP: OFF",225,function()
+NoclipButton = Button(Main,"NOCLIP: OFF",340,function()
 	NoclipEnabled = not NoclipEnabled
 	NoclipButton.Text = NoclipEnabled and "NOCLIP: ON" or "NOCLIP: OFF"
 	if NoclipEnabled then
@@ -399,12 +526,16 @@ end)
 
 Player.CharacterAdded:Connect(function()
 	table.clear(SavedCanCollide)
+	StopFly()
 	task.wait(0.5)
 	if SpeedEnabled then
 		ApplySpeed()
 	end
 	if NoclipEnabled then
 		ApplyNoclip()
+	end
+	if FlyEnabled then
+		StartFly()
 	end
 end)
 
@@ -463,7 +594,7 @@ end
 
 local NameButton
 
-NameButton = Button(Main,"SHOW NICKNAMES: OFF",275,function()
+NameButton = Button(Main,"SHOW NICKNAMES: OFF",390,function()
 	Names = not Names
 	NameButton.Text = Names and "SHOW NICKNAMES: ON" or "SHOW NICKNAMES: OFF"
 	UpdateNames()
@@ -513,7 +644,7 @@ end
 
 local ESPButton
 
-ESPButton = Button(Main,"RED ESP: OFF",325,function()
+ESPButton = Button(Main,"RED ESP: OFF",440,function()
 	ESPEnabled = not ESPEnabled
 	ESPButton.Text = ESPEnabled and "RED ESP: ON" or "RED ESP: OFF"
 	UpdateESP()
@@ -593,7 +724,7 @@ end
 
 local TrackerButton
 
-TrackerButton = Button(Main,"PLAYER TRACKER: OFF",375,function()
+TrackerButton = Button(Main,"PLAYER TRACKER: OFF",490,function()
 	TrackerEnabled = not TrackerEnabled
 
 	TrackerButton.Text = TrackerEnabled
@@ -690,7 +821,7 @@ end
 
 local HitboxButton
 
-HitboxButton = Button(Main,"HITBOX VIEWER: OFF",425,function()
+HitboxButton = Button(Main,"HITBOX VIEWER: OFF",540,function()
 	HitboxViewerEnabled = not HitboxViewerEnabled
 
 	HitboxButton.Text = HitboxViewerEnabled
@@ -746,6 +877,7 @@ Button(KeyFrame,"UNLOCK HUB",136,function()
 		KeyFrame.Visible = false
 		Main.Visible = true
 		SpeedSliderHolder.Visible = SpeedEnabled
+		FlySliderHolder.Visible = FlyEnabled
 
 		UpdateESP()
 		UpdateNames()
@@ -756,6 +888,9 @@ Button(KeyFrame,"UNLOCK HUB",136,function()
 		end
 		if NoclipEnabled then
 			ApplyNoclip()
+		end
+		if FlyEnabled then
+			StartFly()
 		end
 	else
 		Status.Text = "INCORRECT KEY!"
@@ -777,13 +912,47 @@ RunService.Heartbeat:Connect(function()
 	if TrackerEnabled then
 		UpdateTracker()
 	end
+
+	if FlyEnabled and FlyBV and FlyBG then
+		local char = Player.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		local cam = workspace.CurrentCamera
+
+		if root and hum and cam then
+			local moveDir = hum.MoveDirection
+			local vel = Vector3.zero
+
+			if moveDir.Magnitude > 0 then
+				local forward = cam.CFrame.LookVector
+				local right = cam.CFrame.RightVector
+				local dir = (forward * moveDir:Dot(forward) + right * moveDir:Dot(right))
+				if UIS.KeyboardEnabled then
+					local lookDir = cam.CFrame.LookVector
+					local forwardKey = (UIS:IsKeyDown(Enum.KeyCode.W) and 1 or 0) - (UIS:IsKeyDown(Enum.KeyCode.S) and 1 or 0)
+					local rightKey = (UIS:IsKeyDown(Enum.KeyCode.D) and 1 or 0) - (UIS:IsKeyDown(Enum.KeyCode.A) and 1 or 0)
+					local flyVec = (lookDir * forwardKey + cam.CFrame.RightVector * rightKey)
+					if flyVec.Magnitude > 0 then
+						vel = flyVec.Unit * FlySpeed
+					else
+						vel = moveDir.Unit * FlySpeed
+					end
+				else
+					vel = moveDir.Unit * FlySpeed
+				end
+			end
+
+			FlyBV.Velocity = vel
+			FlyBG.CFrame = CFrame.lookAt(root.Position, root.Position + cam.CFrame.LookVector)
+		end
+	end
 end)
 
 --========================================
 -- FPS COUNTER
 --========================================
 
-local FPSLabel = Label(Main,"FPS: 0",550,25)
+local FPSLabel = Label(Main,"FPS: 0",645,25)
 
 local FPSFrames = 0
 local LastFPSUpdate = os.clock()
@@ -804,5 +973,5 @@ end)
 -- FOOTER
 --========================================
 
-Label(Main,"KIRILL HUB • V5.4",585,25)
-print(" KIRILL HUB V5.4 LOADED")
+Label(Main,"KIRILL HUB • V5.5",680,25)
+print(" KIRILL HUB V5.5 LOADED")

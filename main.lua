@@ -30,6 +30,8 @@ local FlySpeed = 50
 local FlyBV = nil
 local FlyBG = nil
 local SavedAutoRotate = true
+local FlyVerticalInput = 0
+local SavedStates = {}
 
 local NameObjects = {}
 local ESPObjects = {}
@@ -79,7 +81,7 @@ Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 Gui.Parent = PlayerGui
 
 local function Corner(obj,r)
-	local c = Instance.new("UICorner")
+	local c = Instance.new("UICornner")
 	c.CornerRadius = UDim.new(0,r or 10)
 	c.Parent = obj
 end
@@ -176,6 +178,8 @@ local MainScale = Instance.new("UIScale")
 MainScale.Parent = Main
 
 local UserScale = 1
+local ViewportConn = nil
+
 local function RefreshHorizontalScale()
 	local cam = workspace.CurrentCamera
 	if not cam then return end
@@ -190,17 +194,20 @@ local function RefreshHorizontalScale()
 	KeyScale.Scale = math.clamp(math.min(keyFitX, keyFitY), 0.55, 1.25)
 end
 
-RefreshHorizontalScale()
-workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+local function BindCameraViewport()
+	if ViewportConn then
+		ViewportConn:Disconnect()
+		ViewportConn = nil
+	end
 	RefreshHorizontalScale()
 	local cam = workspace.CurrentCamera
 	if cam then
-		cam:GetPropertyChangedSignal("ViewportSize"):Connect(RefreshHorizontalScale)
+		ViewportConn = cam:GetPropertyChangedSignal("ViewportSize"):Connect(RefreshHorizontalScale)
 	end
-end)
-if workspace.CurrentCamera then
-	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(RefreshHorizontalScale)
 end
+
+BindCameraViewport()
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(BindCameraViewport)
 
 Label(Main,"KIRILL HUB • "..VERSION,16,10,250,24,15,nil,Enum.TextXAlignment.Left)
 Label(Main,"KIRILL SCRIPTS",16,32,250,18,11,Color3.fromRGB(215,210,235),Enum.TextXAlignment.Left)
@@ -422,7 +429,7 @@ UIS.InputEnded:Connect(function(input)
 end)
 
 --========================================
--- FLY + FLY SPEED SLIDER
+-- FLY + FLY SPEED SLIDER (SMOOTH + MOBILE UP/DOWN)
 --========================================
 
 local FlySliderHolder = Instance.new("Frame")
@@ -456,7 +463,76 @@ Corner(FlyKnob)
 
 local FlyDragging = false
 
+-- Плавающие кнопки UP/DOWN для тач-управления
+local FlyPad = Instance.new("Frame")
+FlyPad.Size = UDim2.fromOffset(64,122)
+FlyPad.Position = UDim2.new(1,-82,0.5,-61)
+FlyPad.BackgroundTransparency = 1
+FlyPad.Visible = false
+FlyPad.Parent = Gui
+
+local function MakeFlyPadBtn(text, y, dirVal)
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.fromOffset(64,56)
+	b.Position = UDim2.fromOffset(0,y)
+	b.BackgroundColor3 = Dark
+	b.Text = text
+	b.TextColor3 = Color3.new(1,1,1)
+	b.Font = Enum.Font.GothamBold
+	b.TextSize = 13
+	b.Parent = FlyPad
+	Corner(b,12)
+	Stroke(b,Purple,1.5)
+
+	b.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch then
+			FlyVerticalInput = dirVal
+		end
+	end)
+
+	b.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch then
+			if FlyVerticalInput == dirVal then
+				FlyVerticalInput = 0
+			end
+		end
+	end)
+	return b
+end
+
+MakeFlyPadBtn("UP", 0, 1)
+MakeFlyPadBtn("DOWN", 66, -1)
+
+local function SetHumanoidFlyStates(hum, enabled)
+	if not hum then return end
+	local states = {
+		Enum.HumanoidStateType.FallingDown,
+		Enum.HumanoidStateType.Ragdoll,
+		Enum.HumanoidStateType.PlatformStanding,
+	}
+	if enabled then
+		SavedAutoRotate = hum.AutoRotate
+		hum.AutoRotate = false
+		for _, st in ipairs(states) do
+			SavedStates[st] = hum:GetStateEnabled(st)
+			hum:SetStateEnabled(st, false)
+		end
+		hum:ChangeState(Enum.HumanoidStateType.Running)
+	else
+		for st, prev in pairs(SavedStates) do
+			hum:SetStateEnabled(st, prev)
+		end
+		table.clear(SavedStates)
+		hum.PlatformStand = false
+		hum.AutoRotate = SavedAutoRotate
+	end
+end
+
 local function StopFly()
+	FlyVerticalInput = 0
+	FlyPad.Visible = false
 	if FlyBV then
 		FlyBV:Destroy()
 		FlyBV = nil
@@ -467,10 +543,7 @@ local function StopFly()
 	end
 	local char = Player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	if hum then
-		hum.PlatformStand = false
-		hum.AutoRotate = SavedAutoRotate
-	end
+	SetHumanoidFlyStates(hum, false)
 end
 
 local function StartFly()
@@ -480,8 +553,8 @@ local function StartFly()
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if not root or not hum then return end
 
-	SavedAutoRotate = hum.AutoRotate
-	hum.AutoRotate = false
+	SetHumanoidFlyStates(hum, true)
+	FlyPad.Visible = FlyEnabled and UIS.TouchEnabled
 
 	FlyBV = Instance.new("BodyVelocity")
 	FlyBV.Name = "KirillFlyVelocity"
@@ -501,8 +574,8 @@ local function StartFly()
 	FlyBG = Instance.new("BodyGyro")
 	FlyBG.Name = "KirillFlyGyro"
 	FlyBG.MaxTorque = Vector3.new(1e6,1e6,1e6)
-	FlyBG.P = 12000
-	FlyBG.D = 600
+	FlyBG.P = 18000
+	FlyBG.D = 900
 	FlyBG.CFrame = CFrame.lookAt(root.Position, root.Position + flatLook)
 	FlyBG.Parent = root
 end
@@ -937,7 +1010,7 @@ end)
 -- KEY CHECK
 --========================================
 
-Button(KeyFrame,"UNLOCK HUB",278,76,146,38,function()
+local function CheckKey()
 	local entered = string.gsub(KeyBox.Text, "^%s*(.-)%s*$", "%1")
 	if entered == KEY then
 		KeyFrame.Visible = false
@@ -961,6 +1034,13 @@ Button(KeyFrame,"UNLOCK HUB",278,76,146,38,function()
 	else
 		Status.Text = "INCORRECT KEY!"
 		Status.TextColor3 = Color3.fromRGB(255,70,90)
+	end
+end
+
+Button(KeyFrame,"UNLOCK HUB",278,76,146,38,CheckKey)
+KeyBox.FocusLost:Connect(function(enterPressed)
+	if enterPressed then
+		CheckKey()
 	end
 end)
 
@@ -990,6 +1070,7 @@ RunService.Heartbeat:Connect(function()
 				StartFly()
 			end
 
+			FlyPad.Visible = UIS.TouchEnabled
 			hum.AutoRotate = false
 
 			local camCF = cam.CFrame
@@ -1000,21 +1081,14 @@ RunService.Heartbeat:Connect(function()
 			local moveDir = hum.MoveDirection
 			if moveDir.Magnitude > 0.05 then
 				local flatLook = Vector3.new(camLook.X, 0, camLook.Z)
-				if flatLook.Magnitude > 0.001 then
-					flatLook = flatLook.Unit
-				else
-					flatLook = Vector3.new(0, 0, -1)
-				end
+				flatLook = flatLook.Magnitude > 0.001 and flatLook.Unit or Vector3.new(0, 0, -1)
+
 				local flatRight = Vector3.new(camRight.X, 0, camRight.Z)
-				if flatRight.Magnitude > 0.001 then
-					flatRight = flatRight.Unit
-				else
-					flatRight = Vector3.new(1, 0, 0)
-				end
+				flatRight = flatRight.Magnitude > 0.001 and flatRight.Unit or Vector3.new(1, 0, 0)
 
 				local forwardAmt = moveDir:Dot(flatLook)
 				local rightAmt = moveDir:Dot(flatRight)
-				dir = (camLook * forwardAmt) + (flatRight * rightAmt)
+				dir = (flatLook * forwardAmt) + (flatRight * rightAmt)
 			end
 
 			if UIS.KeyboardEnabled and not UIS:GetFocusedTextBox() then
@@ -1024,29 +1098,29 @@ RunService.Heartbeat:Connect(function()
 					- ((UIS:IsKeyDown(Enum.KeyCode.LeftControl) or UIS:IsKeyDown(Enum.KeyCode.Q)) and 1 or 0)
 
 				if forwardKey ~= 0 or rightKey ~= 0 or upKey ~= 0 then
-					dir = (camLook * forwardKey) + (camRight * rightKey) + Vector3.new(0, upKey, 0)
+					local flatLook = Vector3.new(camLook.X, 0, camLook.Z)
+					flatLook = flatLook.Magnitude > 0.001 and flatLook.Unit or Vector3.new(0, 0, -1)
+					local flatRight = Vector3.new(camRight.X, 0, camRight.Z)
+					flatRight = flatRight.Magnitude > 0.001 and flatRight.Unit or Vector3.new(1, 0, 0)
+					dir = (flatLook * forwardKey) + (flatRight * rightKey) + Vector3.new(0, upKey, 0)
 				end
 			end
 
-			if dir.Magnitude > 0.01 then
-				FlyBV.Velocity = dir.Unit * FlySpeed
+			if FlyVerticalInput ~= 0 then
+				dir = dir + Vector3.new(0, FlyVerticalInput, 0)
+			end
+
+			local targetVel = dir.Magnitude > 0.01 and (dir.Unit * FlySpeed) or Vector3.zero
+			FlyBV.Velocity = FlyBV.Velocity:Lerp(targetVel, 0.18)
+
+			local flatYawLook = Vector3.new(camLook.X, 0, camLook.Z)
+			if flatYawLook.Magnitude < 0.001 then
+				flatYawLook = root.CFrame.LookVector
 			else
-				FlyBV.Velocity = Vector3.zero
+				flatYawLook = flatYawLook.Unit
 			end
-
-			-- Поворачиваем персонажа туда, куда смотрит камера (с мягким наклоном по вертикали при полёте)
-			local targetLook = camLook
-			if dir.Magnitude > 0.05 then
-				local moveUnit = dir.Unit
-				targetLook = Vector3.new(camLook.X, moveUnit.Y * 0.45, camLook.Z)
-				if targetLook.Magnitude < 0.001 then
-					targetLook = camLook
-				else
-					targetLook = targetLook.Unit
-				end
-			end
-
-			FlyBG.CFrame = CFrame.lookAt(root.Position, root.Position + targetLook)
+			local targetCF = CFrame.lookAt(root.Position, root.Position + flatYawLook)
+			FlyBG.CFrame = FlyBG.CFrame:Lerp(targetCF, 0.22)
 		end
 	end
 end)
